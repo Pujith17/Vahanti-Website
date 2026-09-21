@@ -293,7 +293,14 @@ const ContactSection = () => {
               </div>
               <div className="info-item">
                 <div className="info-icon"><MapPin size={16} /></div>
-                <div><h4>Location</h4><p>Bengaluru, Karnataka</p></div>
+                <div>
+                  <h4>Location</h4>
+                  <p>
+                    16th Cross, Neeladri Nagar,<br />
+                    Near KEONICS, Electronic City,<br />
+                    Bengaluru, Karnataka – 560100, India
+                  </p>
+                </div>
               </div>
               <div className="info-item">
                 <div className="info-icon"><Clock size={16} /></div>
