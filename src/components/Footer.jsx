@@ -1,84 +1,53 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import Logo from './Logo';
 import './Footer.css';
 
 const Footer = () => (
-  <>
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-content">
-          <div>
-            <Link to="/" className="footer-logo">
-              <span>Vahanti</span>
-            </Link>
-
-            <p className="footer-desc">
-              Bespoke AI/ML and data software for air cargo
-              terminals. Built in Bengaluru by people who understand freight.
-            </p>
-          </div>
-
-          <div className="footer-links">
-            <div className="link-group">
-              <h4>Company</h4>
-              <ul>
-                <li><a href="#about">About us</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><Link to="/products">Products</Link></li>
-                <li><a href="#approach">Approach</a></li>
-                <li><a href="#contact">Contact</a></li>
-              </ul>
-            </div>
-
-            <div className="link-group">
-              <h4>Connect</h4>
-              <ul>
-                <li>
-                  <a
-                    href="https://www.linkedin.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    LinkedIn
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:support@vahanti.in">Email</a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="link-group">
-              <h4>Legal</h4>
-              <ul>
-                <li><Link to="/privacy">Privacy Policy</Link></li>
-                <li><Link to="/terms">Terms of Service</Link></li>
-              </ul>
-            </div>
-          </div>
+  <footer className="footer">
+    <div className="container">
+      <div className="footer-top">
+        <div className="footer-about">
+          <Link to="/" className="footer-brand" aria-label="Pebbl home"><Logo stacked /></Link>
+          <p>
+            Bespoke AI/ML and data software for air cargo terminals. Built in Bengaluru by people
+            who understand freight.
+          </p>
         </div>
 
-        <div className="footer-bottom">
-          <p>© 2026 Vahanti Pvt. Ltd. All rights reserved. Bengaluru, Karnataka, India.</p>
+        <nav aria-label="Company">
+          <h2>Company</h2>
+          <ul>
+            <li><Link to="/#about">About Us</Link></li>
+            <li><Link to="/#services">Capabilities</Link></li>
+            <li><Link to="/products">Products</Link></li>
+            <li><Link to="/#principles">Principles</Link></li>
+            <li><Link to="/#contact">Contact</Link></li>
+          </ul>
+        </nav>
 
-          <div className="social-links">
-            <a
-              href="https://www.linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              LinkedIn
-            </a>
-            <a href="mailto:support@vahanti.in" aria-label="Email">
-              <Mail size={18} />
-            </a>
-          </div>
-        </div>
+        <nav aria-label="Connect">
+          <h2>Connect</h2>
+          <ul>
+            <li><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:support@pebbl.in">Email</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Legal">
+          <h2>Legal</h2>
+          <ul>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
+            <li><Link to="/terms">Terms of Service</Link></li>
+          </ul>
+        </nav>
       </div>
-    </footer>
-  </>
+
+      <p className="footer-legal">
+        © 2026 Pebbl Technologies. All rights reserved. Bengaluru, Karnataka, India.
+      </p>
+    </div>
+  </footer>
 );
 
 export default Footer;

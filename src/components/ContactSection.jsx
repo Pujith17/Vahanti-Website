@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
-import { Mail, MapPin, Send, Clock, Loader } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, CircleAlert, CircleCheck } from 'lucide-react';
 import './ContactSection.css';
 
-const FORMSPREE_ID = 'YOUR_FORMSPREE_ID'; // e.g. 'xyzabcde'
-
 const CHALLENGES = [
-  'Select your primary operational challenge',
   'Payload allocation & capacity utilisation',
   'Freight manifest processing & AWB automation',
   'Route yield analysis & revenue leakage identification',
@@ -18,204 +16,170 @@ const CHALLENGES = [
   'Other / Not listed above',
 ];
 
+const EMPTY = { name: '', org: '', email: '', role: '', challenge: '', message: '' };
+
+const validate = (d) => {
+  const errors = {};
+  if (!d.name.trim()) errors.name = 'Enter your name.';
+  if (!d.org.trim()) errors.org = 'Enter your organisation.';
+  if (!d.email.trim()) errors.email = 'Enter your work email.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) errors.email = 'Enter an email like you@company.com.';
+  if (!d.challenge) errors.challenge = 'Choose the challenge closest to yours.';
+  return errors;
+};
+
+const Field = ({ id, label, optional, error, children }) => (
+  <div className={`field${error ? ' field--error' : ''}`}>
+    <label htmlFor={id}>{label}{optional && <span> (optional)</span>}</label>
+    {children}
+    {error && <p className="field-error" id={`${id}-error`}><CircleAlert size={15} aria-hidden="true" />{error}</p>}
+  </div>
+);
+
 const ContactSection = () => {
   const [status, setStatus] = useState('idle'); // idle | sending | success | error
-  const [formData, setFormData] = useState({
-    name: '', org: '', email: '', role: '', challenge: '', message: '',
-  });
+  const [formData, setFormData] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const formRef = useRef(null);
+  const successRef = useRef(null);
+
+  useEffect(() => { if (status === 'success') successRef.current?.focus(); }, [status]);
 
   const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    const next = { ...formData, [name]: value };
+    setFormData(next);
+    // Once a field is flagged, clear it as soon as it's fixed.
+    if (errors[name]) setErrors({ ...errors, [name]: validate(next)[name] });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const found = validate(formData);
+    setErrors(found);
+    const first = Object.keys(EMPTY).find((k) => found[k]);
+    if (first) {
+      formRef.current?.elements[first]?.focus();
+      return;
+    }
     setStatus('sending');
 
     try {
-      const res = await fetch(`https://formspree.io/f/mnjkoynb`, {
+      const res = await fetch('https://formspree.io/f/mnjkoynb', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name:       formData.name,
-          email:      formData.email,
+          name: formData.name,
+          email: formData.email,
           organisation: formData.org,
-          role:       formData.role,
-          challenge:  formData.challenge,
-          message:    formData.message,
+          role: formData.role,
+          challenge: formData.challenge,
+          message: formData.message,
         }),
       });
-
-      if (res.ok) {
-        setStatus('success');
-      } else {
-        setStatus('error');
-      }
+      setStatus(res.ok ? 'success' : 'error');
     } catch {
       setStatus('error');
     }
   };
 
+  const field = (name) => ({
+    id: `ct-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `ct-${name}-error` : undefined,
+  });
+
   return (
-    <section className="section contact-section" id="contact">
-      <div className="container">
-        <div className="contact-wrapper">
+    <section className="section section--grouped" id="contact">
+      <div className="container contact">
+        <div className="contact-info">
+          <h2 className="title-1">Talk to Pebbl</h2>
+          <p className="lead">
+            Discuss your cargo operations, current systems, and where you need better visibility,
+            automation, or operational control.
+          </p>
 
-          {/* ── Left: info ── */}
-          <div className="contact-info">
-            <span className="section-eyebrow">Get in touch</span>
-            <h2 className="section-title">Talk to Vahanti</h2>
-            <p className="contact-lead">
-              Discuss your cargo operations, current systems, and where you need better visibility, automation, or operational control.
-            </p>
+          <dl>
+            <div><dt>Email</dt><dd><a className="text-link" href="mailto:support@pebbl.in">support@pebbl.in</a></dd></div>
+            <div><dt>Location</dt><dd>Bengaluru, Karnataka</dd></div>
+            <div><dt>Business hours</dt><dd>Mon–Fri, 9:00 AM–6:00 PM IST</dd></div>
+          </dl>
 
-            <div className="info-items">
-              <div className="info-item">
-                <div className="info-icon"><Mail size={16} /></div>
-                <div><h4>Email</h4><p>support@vahanti.in</p></div>
-              </div>
-              <div className="info-item">
-                <div className="info-icon"><MapPin size={16} /></div>
-                <div><h4>Location</h4><p>Bengaluru, Karnataka</p></div>
-              </div>
-              <div className="info-item">
-                <div className="info-icon"><Clock size={16} /></div>
-                <div>
-                  <h4>Business Hours</h4>
-                  <p>Mon – Fri, 9:00 AM – 6:00 PM IST</p>
-                </div>
-              </div>
-            </div>
+          <h3 className="title-3">Not sure where to start?</h3>
+          <p className="secondary">
+            Book a complimentary 30-minute Technical Audit call. We’ll map your data sources,
+            identify your top three operational bottlenecks, and outline a practical roadmap with no
+            commitment required.
+          </p>
+        </div>
 
-            <div className="audit-callout">
-              <div className="audit-callout-label">Not sure where to start?</div>
-              <p>
-                Book a complimentary 30-minute Technical Audit call. We'll map your data sources,
-                identify your top three operational bottlenecks, and outline a practical roadmap with
-                no commitment required.
+        <div className="contact-card">
+          {status === 'success' ? (
+            <div className="contact-success" ref={successRef} tabIndex={-1} role="status">
+              <CircleCheck size={44} strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="title-2">Message received.</h3>
+              <p className="secondary">
+                We’ll review your submission and respond within one business day (IST). Expect a
+                reply with a proposed discovery call time.
               </p>
+              <button type="button" className="btn btn--plain" onClick={() => { setStatus('idle'); setFormData(EMPTY); }}>
+                Send Another Message
+              </button>
             </div>
-          </div>
-
-          {/* ── Right: form ── */}
-          <div className="contact-form-container">
-
-            {/* SUCCESS STATE */}
-            {status === 'success' && (
-              <div className="form-success">
-                <div className="success-icon">✓</div>
-                <h3>Message received.</h3>
-                <p>
-                  We'll review your submission and respond within one business day (IST).
-                  Expect a reply with a proposed discovery call time.
-                </p>
-                <button
-                  className="btn-primary"
-                  onClick={() => { setStatus('idle'); setFormData({ name:'', org:'', email:'', role:'', challenge:'', message:'' }); }}
-                >
-                  Send another message
-                </button>
+          ) : (
+            <form ref={formRef} onSubmit={handleSubmit} noValidate>
+              <div className="field-row">
+                <Field id="ct-name" label="Full name" error={errors.name}>
+                  <input type="text" autoComplete="name" required {...field('name')} />
+                </Field>
+                <Field id="ct-org" label="Organisation" error={errors.org}>
+                  <input type="text" autoComplete="organization" placeholder="Airline, terminal, operator" required {...field('org')} />
+                </Field>
               </div>
-            )}
-
-            {/* FORM STATE */}
-            {status !== 'success' && (
-              <form className="contact-form" onSubmit={handleSubmit} noValidate>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="ct-name">Full Name <span className="required">*</span></label>
-                    <input
-                      type="text" id="ct-name" name="name"
-                      placeholder="Your name"
-                      value={formData.name} onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="ct-org">Organisation <span className="required">*</span></label>
-                    <input
-                      type="text" id="ct-org" name="org"
-                      placeholder="Airline / Terminal / Operator"
-                      value={formData.org} onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="ct-email">Work Email <span className="required">*</span></label>
-                    <input
-                      type="email" id="ct-email" name="email"
-                      placeholder="you@company.com"
-                      value={formData.email} onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="ct-role">Your Role</label>
-                    <input
-                      type="text" id="ct-role" name="role"
-                      placeholder="e.g. Head of Cargo"
-                      value={formData.role} onChange={handleChange}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="ct-challenge">
-                    What operational challenge can we help you solve? <span className="required">*</span>
-                  </label>
-                  <select
-                    id="ct-challenge" name="challenge"
-                    value={formData.challenge} onChange={handleChange}
-                    required
-                  >
-                    {CHALLENGES.map((c, i) => (
-                      <option key={i} value={i === 0 ? '' : c} disabled={i === 0}>{c}</option>
-                    ))}
+              <div className="field-row">
+                <Field id="ct-email" label="Work email" error={errors.email}>
+                  <input type="email" autoComplete="email" placeholder="you@company.com" required {...field('email')} />
+                </Field>
+                <Field id="ct-role" label="Your role" optional>
+                  <input type="text" autoComplete="organization-title" placeholder="Head of Cargo" {...field('role')} />
+                </Field>
+              </div>
+              <Field id="ct-challenge" label="What operational challenge can we help you solve?" error={errors.challenge}>
+                <div className="select">
+                  <select required {...field('challenge')}>
+                    <option value="" disabled>Choose a challenge</option>
+                    {CHALLENGES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
+                  <ChevronDown size={18} aria-hidden="true" />
                 </div>
+              </Field>
+              <Field id="ct-message" label="Tell us more" optional>
+                <textarea rows={4} placeholder="Your current setup, the data you have, and the outcome you’re aiming for" {...field('message')} />
+              </Field>
 
-                <div className="form-group">
-                  <label htmlFor="ct-message">Tell us more</label>
-                  <textarea
-                    id="ct-message" name="message" rows={4}
-                    placeholder="Describe your current setup, the data you have available, and the outcome you're aiming for..."
-                    value={formData.message} onChange={handleChange}
-                  />
-                </div>
+              {status === 'error' && (
+                <p className="contact-error" role="alert">
+                  <CircleAlert size={18} aria-hidden="true" />
+                  <span>
+                    Your message wasn’t sent. Check your connection and try again, or email{' '}
+                    <a href="mailto:support@pebbl.in">support@pebbl.in</a>.
+                  </span>
+                </p>
+              )}
 
-                {/* ERROR BANNER */}
-                {status === 'error' && (
-                  <div className="form-error-banner">
-                    Something went wrong. Please try again or email us directly at <a href="mailto:support@vahanti.in" style={{ color: 'inherit', textDecoration: 'underline' }}>support@vahanti.in</a>
-                  </div>
-                )}
-
-                <div className="form-footer">
-                  <button
-                    type="submit"
-                    className="btn-primary submit-btn"
-                    disabled={status === 'sending'}
-                  >
-                    {status === 'sending' ? (
-                      <><Loader size={15} className="spin" aria-hidden="true" /> Sending…</>
-                    ) : (
-                      <><Send size={15} aria-hidden="true" /> Talk to Vahanti</>
-                    )}
-                  </button>
-                  <p className="form-trust">
-                    We respond to all enquiries within one business day (IST). Your information is
-                    handled in accordance with our Privacy Policy and is never shared with third parties.
-                  </p>
-                </div>
-
-              </form>
-            )}
-          </div>
-
+              <button type="submit" className="btn btn--prominent contact-submit" disabled={status === 'sending'}>
+                {status === 'sending' ? 'Sending…' : 'Send Message'}
+              </button>
+              <p className="contact-note">
+                We respond to all enquiries within one business day (IST). Your information is handled
+                in accordance with our <Link className="text-link" to="/privacy">Privacy Policy</Link>{' '}
+                and is never shared with third parties.
+              </p>
+            </form>
+          )}
         </div>
       </div>
     </section>

@@ -1,0 +1,8 @@
+.logo { display: inline-flex; align-items: center; gap: 0.5rem; }
+.logo img { width: auto; height: 36px; }
+.logo svg { width: 70px; height: auto; transform: translateY(1px); }
+
+/* The original lockup: stones above the wordmark, in the artwork's proportions. */
+.logo--stacked { flex-direction: column; gap: 18px; }
+.logo--stacked img { height: 60px; }
+.logo--stacked svg { width: 112px; transform: none; }

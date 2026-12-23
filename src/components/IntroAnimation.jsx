@@ -78,7 +78,7 @@ const IntroAnimation = ({ onComplete }) => {
           
 
           <span>
-            Vahanti
+            Pebbl
           </span>
         </div>
       </div>

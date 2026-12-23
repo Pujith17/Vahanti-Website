@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
@@ -8,85 +8,56 @@ import AboutSection, { PrinciplesSection } from './components/AboutSection';
 import ServicesSection from './components/ServicesSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import ProductsPage from './components/ProductsPage';
-
-import IntroAnimation from './components/IntroAnimation';
-import ScrollReveal from './components/ScrollReveal';
 import CookieBanner from './components/CookieBanner';
 
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
+/* Client-side routes don't scroll to #anchors by themselves. */
+const ScrollManager = () => {
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
-    // Scroll to top immediately when route path changes (but ignore hash changes on the same route)
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    // The products page reads the hash as "which product is selected".
+    if (pathname === '/products') {
+      if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash, key]);
 
   return null;
 };
 
-const Home = ({ siteVisible }) => (
-  <main>
-    <HeroSection siteVisible={siteVisible} />
+const Home = () => (
+  <main id="main">
+    <HeroSection />
     <ClaritySection />
-    <AboutSection siteVisible={siteVisible} />
+    <AboutSection />
     <ServicesSection />
     <PrinciplesSection />
     <ContactSection />
   </main>
 );
 
-const App = () => {
-  const [showIntro, setShowIntro] = useState(true);
-  const [siteVisible, setSiteVisible] = useState(false);
+const App = () => (
+  <div className="site">
+    <a className="skip-link" href="#main">Skip to Content</a>
+    <ScrollManager />
+    <Navbar />
 
-  // Disable scrolling while intro is playing
-  useEffect(() => {
-    if (showIntro) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [showIntro]);
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+    </Routes>
 
-  const handleIntroComplete = () => {
-    setShowIntro(false);
-
-    setTimeout(() => {
-      setSiteVisible(true);
-    }, 50);
-  };
-
-  return (
-    <>
-      <div className={`site-shell ${siteVisible ? 'visible' : ''}`}>
-        <ScrollToTop />
-        <Navbar />
-
-        <Routes>
-          <Route path="/" element={<Home siteVisible={siteVisible} />} />
-          <Route path="/products" element={<ProductsPage />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
-        </Routes>
-
-        <Footer />
-        <CookieBanner />
-      </div>
-
-      {showIntro && (
-        <IntroAnimation
-          onComplete={handleIntroComplete}
-        />
-      )}
-    </>
-  );
-};
+    <Footer />
+    <CookieBanner />
+  </div>
+);
 
 export default App;

@@ -49,19 +49,18 @@ const TermsOfService = () => {
   }, []);
 
   return (
-    <main className="legal-page">
+    <main className="legal-page" id="main">
       <div className="container legal-container">
         <Link to="/" className="legal-back">
-          <ArrowLeft size={16} />
-          Back to home
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to Home
         </Link>
 
         <section className="legal-hero">
           <div className="legal-hero-copy">
-            <span className="legal-kicker">Legal</span>
             <h1 className="legal-title">Terms of Service</h1>
             <p className="legal-intro">
-              These Terms govern your use of the Vahanti website. Separate
+              These Terms govern your use of the Pebbl website. Separate
               signed agreements govern any software development, consulting, or service
               engagements.
             </p>
@@ -70,7 +69,7 @@ const TermsOfService = () => {
           <div className="legal-meta-card">
             <div className="legal-meta-row">
               <span className="legal-meta-label">Company</span>
-              <span className="legal-meta-value">Vahanti Technologies Pvt. Ltd.</span>
+              <span className="legal-meta-value">Pebbl Technologies Pvt. Ltd.</span>
             </div>
             <div className="legal-meta-row">
               <span className="legal-meta-label">Last updated</span>
@@ -92,7 +91,8 @@ const TermsOfService = () => {
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    className={activeSection === section.id ? 'active' : ''}
+                    className={activeSection === section.id ? "active" : ""}
+                    aria-current={activeSection === section.id ? "true" : undefined}
                   >
                     {section.label}
                   </a>
@@ -105,7 +105,7 @@ const TermsOfService = () => {
             <section className="legal-section" id="acceptance">
               <h2>1. Acceptance</h2>
               <p>
-                By accessing or using vahanti.in, you agree to be bound by these Terms
+                By accessing or using pebbl.in, you agree to be bound by these Terms
                 of Service. If you do not agree, you should discontinue use of the site
                 immediately. These Terms apply only to website use and not to separate
                 client or vendor contracts.
@@ -128,7 +128,7 @@ const TermsOfService = () => {
               <p>
                 All content on this website, including text, graphics, branding, logos,
                 visual assets, interface elements, layouts, and other materials, is the
-                intellectual property of Vahanti Technologies Pvt. Ltd. or its licensors
+                intellectual property of Pebbl Technologies Pvt. Ltd. or its licensors
                 and is protected under applicable Indian and international intellectual
                 property laws.
               </p>
@@ -144,7 +144,7 @@ const TermsOfService = () => {
                 Any software ideas, algorithms, models, dashboards, workflows, system
                 architectures, proposals, or solution approaches discussed during
                 discovery calls, proposals, or technical audits remain the confidential
-                intellectual property of Vahanti unless explicitly
+                intellectual property of Pebbl unless explicitly
                 transferred under a signed written agreement.
               </p>
             </section>
@@ -163,7 +163,7 @@ const TermsOfService = () => {
             <section className="legal-section" id="liability">
               <h2>6. Limitation of liability</h2>
               <p>
-                To the maximum extent permitted by applicable law, Vahanti Technologies
+                To the maximum extent permitted by applicable law, Pebbl Technologies
                 Pvt. Ltd., its directors, employees, contractors, and affiliates shall
                 not be liable for any indirect, incidental, special, consequential, or
                 punitive damages arising from your use of or inability to use this
@@ -179,7 +179,7 @@ const TermsOfService = () => {
               <h2>7. Third-party links</h2>
               <p>
                 This website may contain links to third-party websites for convenience.
-                Vahanti does not control, endorse, or assume responsibility
+                Pebbl does not control, endorse, or assume responsibility
                 for the content, services, privacy practices, or policies of third-party
                 sites. Accessing such sites is at your own risk.
               </p>
@@ -208,11 +208,11 @@ const TermsOfService = () => {
             <section className="legal-contact-box" id="contact">
               <h2>10. Contact</h2>
               <p>
-                For any questions regarding these Terms, contact Vahanti
+                For any questions regarding these Terms, contact Pebbl
                 Pvt. Ltd., Bengaluru, Karnataka 560001, India.
               </p>
               <p>
-                Email: <a href="mailto:support@vahanti.in">support@vahanti.in</a>
+                Email: <a href="mailto:support@pebbl.in">support@pebbl.in</a>
               </p>
             </section>
           </div>

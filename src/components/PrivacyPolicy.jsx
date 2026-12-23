@@ -49,19 +49,18 @@ const PrivacyPolicy = () => {
   }, []);
 
   return (
-    <main className="legal-page">
+    <main className="legal-page" id="main">
       <div className="container legal-container">
         <Link to="/" className="legal-back">
-          <ArrowLeft size={16} />
-          Back to home
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to Home
         </Link>
 
         <section className="legal-hero">
           <div className="legal-hero-copy">
-            <span className="legal-kicker">Legal</span>
             <h1 className="legal-title">Privacy Policy</h1>
             <p className="legal-intro">
-              This Privacy Policy explains how Vahanti Technologies Pvt. Ltd. collects,
+              This Privacy Policy explains how Pebbl Technologies Pvt. Ltd. collects,
               uses, stores, and protects personal data through our website and during
               business interactions.
             </p>
@@ -70,7 +69,7 @@ const PrivacyPolicy = () => {
           <div className="legal-meta-card">
             <div className="legal-meta-row">
               <span className="legal-meta-label">Company</span>
-              <span className="legal-meta-value">Vahanti Technologies Pvt. Ltd.</span>
+              <span className="legal-meta-value">Pebbl Technologies Pvt. Ltd.</span>
             </div>
             <div className="legal-meta-row">
               <span className="legal-meta-label">Last updated</span>
@@ -92,7 +91,8 @@ const PrivacyPolicy = () => {
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    className={activeSection === section.id ? 'active' : ''}
+                    className={activeSection === section.id ? "active" : ""}
+                    aria-current={activeSection === section.id ? "true" : undefined}
                   >
                     {section.label}
                   </a>
@@ -105,7 +105,7 @@ const PrivacyPolicy = () => {
             <section className="legal-section" id="scope">
               <h2>1. Scope</h2>
               <p>
-                Vahanti Technologies Pvt. Ltd. (&quot;Vahanti&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is a software
+                Pebbl Technologies Pvt. Ltd. (&quot;Pebbl&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is a software
                 services company operating from Bengaluru, Karnataka, India. This
                 Privacy Policy applies to personal data collected through our website
                 and in the course of enquiries, discovery calls, technical audits, and
@@ -209,11 +209,11 @@ const PrivacyPolicy = () => {
               <h2>10. Contact</h2>
               <p>
                 For questions, requests, or concerns related to this Privacy Policy,
-                contact Vahanti Technologies Pvt. Ltd., Bengaluru, Karnataka 560001,
+                contact Pebbl Technologies Pvt. Ltd., Bengaluru, Karnataka 560001,
                 India.
               </p>
               <p>
-                Email: <a href="mailto:support@vahanti.in">support@vahanti.in</a>
+                Email: <a href="mailto:support@pebbl.in">support@pebbl.in</a>
               </p>
             </section>
           </div>

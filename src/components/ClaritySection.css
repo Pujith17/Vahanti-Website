@@ -1,53 +1,8 @@
-/* ============================================================
-   CLARITY SECTION — Matching the About section editorial layout
-   ============================================================ */
-
-.clarity-section {
-  background: var(--color-bg);
-  padding-block: clamp(3.5rem, 7vw, 5.5rem);
-  border-top: 1px solid var(--color-divider);
-  overflow: hidden;
+.clarity .title-1 { max-width: 17ch; }
+.clarity-body {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
 }
-
-.clarity-story-head {
-  max-width: 780px;
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.clarity-story-head--visible {
-  opacity: 1;
-  transform: none;
-}
-
-.clarity-eyebrow {
-  display: inline-block;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-  margin-bottom: 1rem;
-}
-
-.clarity-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4.5vw, 3.75rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-  color: var(--color-text);
-  margin-bottom: 1.5rem;
-}
-
-.clarity-title-muted {
-  color: #43615B;
-}
-
-.clarity-lead {
-  font-size: var(--text-base);
-  color: var(--color-text-muted);
-  line-height: 1.85;
-  max-width: 62ch;
-}
+@media (max-width: 760px) { .clarity-body { grid-template-columns: 1fr; } }

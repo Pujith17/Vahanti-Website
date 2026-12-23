@@ -1,152 +1,97 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import Logo from './Logo';
+import useTheme from '../hooks/useTheme';
 import './Navbar.css';
 
+const LINKS = [
+  { to: '/#about', label: 'About' },
+  { to: '/#services', label: 'Capabilities' },
+  { to: '/products', label: 'Products' },
+  { to: '/#team', label: 'Our Team' },
+];
+
 const Navbar = () => {
-  const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isAtHero, setIsAtHero] = useState(true);
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [theme, toggleTheme] = useTheme();
+  const nextTheme = theme === 'dark' ? 'Light' : 'Dark';
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 20);
-      // Hero section is roughly 100dvh tall
-      setIsAtHero(y < window.innerHeight * 0.6);
-
-      const scrollTop = y;
-      const scrollHeight =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-
-      const progress =
-        scrollHeight > 0
-          ? (scrollTop / scrollHeight) * 100
-          : 0;
-
-      setScrollProgress(progress);
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     };
+    const onPointer = (e) => {
+      if (!headerRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [open]);
 
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
+  const close = () => setOpen(false);
 
-    handleScroll();
-
-    return () =>
-      window.removeEventListener(
-        'scroll',
-        handleScroll
-      );
-  }, []);
-
-  const isLegalPage = location.pathname === '/privacy' || location.pathname === '/terms';
-  const showHeroMode = isAtHero && !isLegalPage;
+  const links = LINKS.map(({ to, label }) => (
+    <li key={to}>
+      <Link to={to} onClick={close} aria-current={to === pathname ? 'page' : undefined}>
+        {label}
+      </Link>
+    </li>
+  ));
 
   return (
-    <header className={`navbar${isScrolled ? ' scrolled' : ''}${showHeroMode ? ' hero-mode' : ''}`}>
-      <div className="container navbar-container">
-        <a href="/#home" className="logo">
-          Vahanti
-        </a>
+    <header className="nav" ref={headerRef}>
+      <div className="nav-bar glass">
+        <Link to="/" className="nav-brand" onClick={close} aria-label="Pebbl home"><Logo /></Link>
 
-        <nav
-          className="desktop-nav"
-          aria-label="Primary navigation"
-        >
-          <ul className="nav-links">
-            <li><a href="/#about">About</a></li>
-            <li><a href="/#services">Capabilities</a></li>
-            <li><a href="/products">Products</a></li>
-            <li><a href="/#team">Our Team</a></li>
-            <li><a href="/#contact" className="nav-cta">Contact Us</a></li>
-          </ul>
+        <nav className="nav-links" aria-label="Primary">
+          <ul>{links}</ul>
         </nav>
 
         <button
-          className="mobile-menu-btn"
-          onClick={() => setOpen(!open)}
-          aria-label={
-            open ? 'Close menu' : 'Open menu'
-          }
-          aria-expanded={open}
+          type="button"
+          className="nav-icon nav-theme"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${nextTheme.toLowerCase()} mode`}
+          title={`${nextTheme} Mode`}
         >
-          {open ? (
-            <X size={24} />
-          ) : (
-            <Menu size={24} />
-          )}
+          <ThemeIcon size={20} />
+        </button>
+
+        <Link to="/#contact" className="btn btn--prominent nav-cta" onClick={close}>Contact Us</Link>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="nav-icon nav-toggle"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls="nav-menu"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {open && (
-        <nav
-          className="mobile-nav"
-          aria-label="Mobile navigation"
-        >
-          <ul className="mobile-nav-links">
-            <li>
-              <a
-                href="/#about"
-                onClick={() => setOpen(false)}
-              >
-                About
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="/#services"
-                onClick={() => setOpen(false)}
-              >
-                Capabilities
-              </a>
-            </li>
-
-            <li>
-              <Link
-                to="/products"
-                onClick={() => setOpen(false)}
-              >
-                Products
-              </Link>
-            </li>
-
-            <li>
-              <a
-                href="/#team"
-                onClick={() => setOpen(false)}
-              >
-                Our Team
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="/#contact"
-                className="nav-cta"
-                onClick={() => setOpen(false)}
-              >
-                Contact Us
-              </a>
-            </li>
-          </ul>
+        <nav id="nav-menu" className="nav-menu glass" aria-label="Primary">
+          <ul>{links}</ul>
+          <button type="button" className="nav-menu-theme" onClick={toggleTheme}>
+            {nextTheme} Mode <ThemeIcon size={20} aria-hidden="true" />
+          </button>
         </nav>
       )}
-
-      <div className="navbar-progress">
-        <div
-          className="navbar-progress-fill"
-          style={{
-            width: `${scrollProgress}%`,
-          }}
-        >
-          <span className="navbar-progress-dot" />
-        </div>
-      </div>
     </header>
   );
 };

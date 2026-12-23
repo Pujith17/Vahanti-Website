@@ -1,13 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   CheckCircle,
-  ArrowRight,
   BarChart2,
-  ArrowLeftRight,
   Gauge,
   Brain,
-  PieChart,
-  Info,
   Truck,
   Database,
   Boxes,
@@ -17,23 +14,24 @@ import {
   Radar,
   Eye,
   Sparkles,
-  Maximize2,
-  Minimize2,
   RefreshCw,
-  Play,
   TrendingUp,
+  TrendingDown,
   Calendar,
-  MapPin,
   Plane,
-  Activity,
-  ChevronRight,
-  AlertTriangle,
+  Check,
 } from 'lucide-react';
+import Cairn from './Cairn';
+import Segmented from './Segmented';
 import './ProductsPage.css';
 import skylinkLogo from '../assets/skylnk-logo.png';
 import cargoPulseDashboard from '../assets/cargo-pulse-dashboard.jpeg';
 
-const PBI_URL = 'https://app.powerbi.com/view?zAwLWJhNjItMTk0ZjU1NTU2ODU0IiwidCI6IjllNTM4MjU0LTlmYzgtNGM1OC04MDE3LWVkYTg4MWY0ZDIxZiJ9';
+/* 'HIGH CONFIDENCE' -> 'High confidence'; codes with digits stay as they are. */
+const sentence = (s) => {
+  const t = s.split(' ').map((w) => (/\d|^API$/.test(w) ? w : w.toLowerCase())).join(' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 const PREDICTION_SCENARIOS = [
   {
@@ -317,20 +315,12 @@ const PRODUCTS = [
     tagline: 'Operational & Financial Intelligence for Air Cargo',
     platformNote: 'Skylnk combines operational dashboards, business intelligence, predictive analytics, and AI-powered insights into one intelligent cargo platform.',
     description: 'Skylnk unifies operational dashboards, business intelligence, predictive forecasting, and AI-powered insights into a single platform for air cargo operations. Monitor performance, forecast demand, measure station efficiency, and understand operational trends—all from one source of truth.',
-    logo: <img src={skylinkLogo} alt="Skylink logo" width={36} height={36} style={{ objectFit: 'contain' }} loading="lazy" />,
-    tabLogo: <img src={skylinkLogo} alt="Skylink" width={20} height={20} style={{ objectFit: 'contain' }} loading="lazy" />,
     tag: 'Cargo Intelligence Platform',
     audience: [
       { name: 'Cargo Terminal Managers', benefit: 'Terminal performance & cargo visibility' },
       { name: 'Executive Teams', benefit: 'Track business health & revenue trends' },
       { name: 'Ground Handling Agents', benefit: 'Improve turnaround efficiency' },
       { name: 'Airport Operators', benefit: 'Monitor station operations' }
-    ],
-    stats: [
-      { value: 'Business Intelligence', label: 'Analytics' },
-      { value: 'Live Operations', label: 'Monitoring' },
-      { value: 'Predictive Forecasting', label: 'AI Models' },
-      { value: 'AI Insights', label: 'AI Powered' }
     ],
     outcomes: [
       {
@@ -351,7 +341,7 @@ const PRODUCTS = [
       {
         title: 'Anticipate Cargo Throughput',
         how: 'Predict future cargo volumes, with specifics covering commodity, airline and agents.',
-        impact: 'Improved future planning- Optimize workforce, warehouse, and cargo readiness.'
+        impact: 'Improved future planning: optimize workforce, warehouse, and cargo readiness.'
       },
       {
         title: 'Understand Cargo Trends',
@@ -366,7 +356,7 @@ const PRODUCTS = [
     ],
     features: [
       {
-        icon: <BarChart2 size={25} />,
+        icon: BarChart2,
         title: 'Business Intelligence & Analytics',
         description: 'Explore airline, agent, commodity, revenue, and tonnage performance with station and regional drill-down analysis.',
         bullets: [
@@ -377,7 +367,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Gauge size={25} />,
+        icon: Gauge,
         title: 'Operations Dashboard',
         description: 'Monitor SLA milestones, EDI message health, and warehouse operations in real time.',
         bullets: [
@@ -389,7 +379,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Brain size={25} />,
+        icon: Brain,
         title: 'Predictive Analytics',
         description: 'Forecast future cargo demand using historical operational data.',
         bullets: [
@@ -401,19 +391,18 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Sparkles size={25} />,
-        title: 'AI Operational Insights',
+        icon: Sparkles,
+        title: 'Operational Insights powered by AI',
         description: 'Understand why cargo trends change using AI-powered insights.',
         bullets: [
-          <>AI Root Cause Analysis (Rise/Dip)</>,
+          <>Key drivers of rise and dip</>,
           <>AI-generated operational explanations</>,
           <>Trend interpretation</>,
-          <>Decision support</>,
-          <>Faster root cause analysis</>
+          <>Data-driven decisions based on evidence</>
         ],
       },
       {
-        icon: <Layers size={25} />,
+        icon: Layers,
         title: 'Station Performance Intelligence',
         description: 'Powered by Skylnk\'s proprietary Station Performance Intelligence (S-Score) framework with drill-down visibility into landside and airside activities.',
         bullets: [
@@ -423,29 +412,20 @@ const PRODUCTS = [
           <>Activity-level drill-downs</>,
           <>Performance benchmarking</>
         ],
-        wide: true,
       }
     ]
   },
   {
-    id: 'rfs',
-    name: 'RFS',
+    id: 'roadlnk',
+    name: 'RoadLnk',
     tagline: 'A cargo operations platform that streamlines shipments through the warehouse lifecycle.',
-    platformNote: 'RFS is Vahanti\'s cargo operations platform, designed to reduce manual operational effort, improve logistics visibility, and ensure smooth cargo handling across the warehouse lifecycle.',
-    description: 'From manifest processing and shipment breakdown to billing, customs clearance, and cargo release, RFS provides a centralized system for managing cargo operations efficiently and accurately.',
-    logo: <div className="product-logo-fallback"><Truck size={24} /></div>,
-    tabLogo: <div className="tab-icon-fallback"><Truck size={16} /></div>,
+    platformNote: 'RoadLnk is Pebbl\'s cargo operations platform, designed to reduce manual operational effort, improve logistics visibility, and ensure smooth cargo handling across the warehouse lifecycle.',
+    description: 'From manifest processing and shipment breakdown to billing, customs clearance, and cargo release, RoadLnk provides a centralized system for managing cargo operations efficiently and accurately.',
     tag: 'Cargo Operations Platform',
     audience: [
       { name: 'Cargo Handlers', benefit: 'Streamline breakdown and sorting.' },
       { name: 'Warehouse Operators', benefit: 'Reduce manual effort and track layout.' },
       { name: 'Logistics Teams', benefit: 'Optimize coordination and clearance.' }
-    ],
-    stats: [
-      { value: '99.9%', label: 'Processing Accuracy', icon: <FileCheck size={18} /> },
-      { value: '-40%', label: 'Manual Effort', icon: <Boxes size={18} /> },
-      { value: '100%', label: 'Cargo Visibility', icon: <Eye size={18} /> },
-      { value: 'Real-Time', label: 'Clearance Alerts', icon: <Radar size={18} /> }
     ],
     outcomes: [
       {
@@ -481,7 +461,7 @@ const PRODUCTS = [
     ],
     features: [
       {
-        icon: <Database size={25} />,
+        icon: Database,
         title: 'Manifest & Cargo Intake',
         bullets: [
           <>Automatically ingest and parse inbound air cargo manifests</>,
@@ -489,7 +469,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Boxes size={25} />,
+        icon: Boxes,
         title: 'Shipment Breakdown & Sorting',
         bullets: [
           <>Track physical breakdown of shipments inside the warehouse</>,
@@ -497,7 +477,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Receipt size={25} />,
+        icon: Receipt,
         title: 'Automated Billing Engine',
         bullets: [
           <>Calculate accurate handling, storage, and accessorial fees</>,
@@ -505,7 +485,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <FileCheck size={25} />,
+        icon: FileCheck,
         title: 'Customs Clearance & Compliance',
         bullets: [
           <>Monitor customs release status and clearance paperwork in real-time</>,
@@ -513,13 +493,12 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Layers size={25} />,
+        icon: Layers,
         title: 'Intelligent Cargo Release',
         bullets: [
           <>Manage deliver-to-truck handoffs with digital signature validation</>,
           <>Ensure seamless transfer of custody from warehouse to carrier</>,
         ],
-        wide: true,
       }
     ]
   },
@@ -527,21 +506,13 @@ const PRODUCTS = [
     id: 'control-tower',
     name: 'Control Tower',
     tagline: 'An agentic cargo control center that gives stakeholders a live, shared view of operations.',
-    platformNote: 'Vahanti\'s Control Tower actively drives the internal workforce toward checkpoints, SLAs, and daily goals, keeping teams aligned from handoff to milestone.',
+    platformNote: 'Pebbl\'s Control Tower actively drives the internal workforce toward checkpoints, SLAs, and daily goals, keeping teams aligned from handoff to milestone.',
     description: 'Control Tower combines real-time visibility, workflow orchestration, predictive alerts, and centralized communication so warehouse teams, agents, and airlines stay aligned from the first handoff to the final milestone.',
-    logo: <div className="product-logo-fallback"><Radar size={24} /></div>,
-    tabLogo: <div className="tab-icon-fallback"><Radar size={16} /></div>,
     tag: 'Agentic Control Center',
     audience: [
       { name: 'Warehouse Teams', benefit: 'Align workforce dynamically with SLAs.' },
       { name: 'Ground Handling Agents', benefit: 'Enforce compliance and audit histories.' },
       { name: 'Airline Operators', benefit: 'Live shared view of milestone statuses.' }
-    ],
-    stats: [
-      { value: '100%', label: 'SLA Alignment', icon: <FileCheck size={18} /> },
-      { value: '<5 min', label: 'Alert Latency', icon: <Radar size={18} /> },
-      { value: 'Shared', label: 'Stakeholder View', icon: <Eye size={18} /> },
-      { value: 'Agentic', label: 'Workforce Engine', icon: <Layers size={18} /> }
     ],
     outcomes: [
       {
@@ -577,7 +548,7 @@ const PRODUCTS = [
     ],
     features: [
       {
-        icon: <Eye size={25} />,
+        icon: Eye,
         title: 'Live Shared Visibility',
         bullets: [
           <>A single, <strong>live shared operations view</strong> for all internal and external stakeholders</>,
@@ -585,7 +556,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Layers size={25} />,
+        icon: Layers,
         title: 'Workflow Orchestration',
         bullets: [
           <>Actively direct workforce assignments to meet operational milestones</>,
@@ -593,7 +564,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <Radar size={25} />,
+        icon: Radar,
         title: 'Predictive SLA Alerting',
         bullets: [
           <>Surface proactive exception alerts before SLA breaches occur</>,
@@ -601,7 +572,7 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <CheckCircle size={25} />,
+        icon: CheckCircle,
         title: 'Centralized Coordination Hub',
         bullets: [
           <>Keep operators, supervisors and airlines in full alignment</>,
@@ -609,82 +580,39 @@ const PRODUCTS = [
         ],
       },
       {
-        icon: <BarChart2 size={25} />,
+        icon: BarChart2,
         title: 'End-to-End SLA Auditing',
         bullets: [
           <>Comprehensive tracking from first physical handoff to final milestone</>,
           <>Enforce check-in SLA standards dynamically to prevent cargo delays</>,
         ],
-        wide: true,
       }
     ]
   }
 ];
 
-const ProductsPage = () => {
-  const [activeTab, setActiveTab] = useState(0);
-  const activeProduct = PRODUCTS[activeTab];
-  const [activeOutcomePopover, setActiveOutcomePopover] = useState(null);
-  const [popoverAlign, setPopoverAlign] = useState('center');
+const DEMO_MODULES = [
+  { id: 'cargo-pulse', label: 'Business Intelligence & Cargo Pulse' },
+  { id: 'predictions', label: 'Cargo Forecasting' },
+  { id: 'rise-dip', label: 'AI Driven Diagnosis' },
+];
 
-  const triggerPopover = (el, index) => {
-    setActiveOutcomePopover(index);
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const screenWidth = window.innerWidth;
-    const spaceOnLeft = rect.left + rect.width / 2;
-    const spaceOnRight = screenWidth - (rect.left + rect.width / 2);
+const PLATFORM_INCLUDES = [
+  'Business Intelligence & Cargo Pulse dashboards',
+  'Airline, Agent & Commodity performance analytics',
+  'Regional, Country, Station & Shed-level drill-down reporting',
+  'SLA & EDI operational monitoring dashboards',
+  'AI-powered cargo forecasting',
+];
 
-    if (spaceOnLeft < 170) {
-      setPopoverAlign('left');
-    } else if (spaceOnRight < 170) {
-      setPopoverAlign('right');
-    } else {
-      setPopoverAlign('center');
-    }
-  };
-
-  useEffect(() => {
-    const handleOutsideClick = () => {
-      setActiveOutcomePopover(null);
-    };
-    document.addEventListener('click', handleOutsideClick);
-    return () => document.removeEventListener('click', handleOutsideClick);
-  }, []);
-
-  useEffect(() => {
-    if (window.location.hash) {
-      const hashId = window.location.hash.slice(1);
-      const matchedIdx = PRODUCTS.findIndex(p => p.id === hashId);
-      if (matchedIdx !== -1) {
-        setActiveTab(matchedIdx);
-        setTimeout(() => {
-          const el = document.getElementById(hashId);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }
-        }, 150);
-      }
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }, []);
-
+/* ---------- Simulated product tour ---------- */
+const SkylnkDemo = () => {
   // App active tab state
   const [appActiveTab, setAppActiveTab] = useState('cargo-pulse');
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Business Intelligence states
   const [biLoading, setBiLoading] = useState(false);
   const [biLoaded, setBiLoaded] = useState(false);
-  const [biFullscreen, setBiFullscreen] = useState(false);
   const [biLoadingStep, setBiLoadingStep] = useState('');
 
   // Predictive Analytics states
@@ -726,12 +654,6 @@ const ProductsPage = () => {
         setBiLoaded(true);
       }
     }, 300); // 1.5s total
-  };
-
-  const handleResetBI = () => {
-    setBiLoaded(false);
-    setBiLoading(false);
-    setBiFullscreen(false);
   };
 
   const handleRunPredict = () => {
@@ -803,252 +725,48 @@ const ProductsPage = () => {
     }, 500); // 2.5s total
   };
 
+  const done = { 'cargo-pulse': biLoaded, predictions: predLoaded, 'rise-dip': rdLoaded };
+
   return (
-    <div className="products-page">
-      {/* ── Dark Hero ── */}
-      <div className="products-page-hero">
-        <div className="products-hero-inner">
-          <h1 className="products-title">
-            Software built for aviation.
-            <br />
-            <span className="products-title-muted">Not adapted for it.</span>
-          </h1>
-          <p className="products-subtitle">
-            Designed specifically for airlines, cargo terminals and ground handling operations.
-            Vahanti's products transform operational data into actionable intelligence that
-            improves visibility, efficiency and decision-making.
-          </p>
-        </div>
-      </div>
+    <section className="demo" aria-labelledby="demo-title">
+      <h2 className="title-1" id="demo-title">Experience Skylnk in real time.</h2>
+      <p className="lead">
+        A simulated product tour with realistic sample data, covering selected Business Intelligence
+        dashboards, predictive forecasting, and AI-powered insights. The complete platform includes
+        more analytics, drill-down reports, and enterprise capabilities.
+      </p>
 
-      {/* ── Content ── */}
-      <div className="products-content">
-        <div className="product-tabs" role="tablist">
-          {PRODUCTS.map((prod, idx) => (
-            <button
-              key={prod.id}
-              role="tab"
-              aria-selected={activeTab === idx}
-              className={`product-tab${activeTab === idx ? ' active' : ''}`}
-              onClick={() => setActiveTab(idx)}
-            >
-              <div className="product-tab-inner">
-                {prod.tabLogo}
-                <span>{prod.name}</span>
-              </div>
-
-              <span className="product-tab-tag">
-                {prod.tag}
-              </span>
-            </button>
-          ))}
-
-          <button className="product-tab coming-soon" disabled>
-            <div className="product-tab-inner">
-              <span className="tab-soon-dot" />
-              <span>More coming soon</span>
-            </div>
-
-            <span className="product-tab-tag">
-              In development
-            </span>
-          </button>
+      <div className="app-window">
+        <div className="app-sidebar">
+          <div className="app-brand">
+            <img src={skylinkLogo} alt="" width="24" height="27" />
+            <span>SkyLnk</span>
+          </div>
+          <nav aria-label="Demo modules">
+            {DEMO_MODULES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-current={appActiveTab === m.id ? 'true' : undefined}
+                onClick={() => setAppActiveTab(m.id)}
+              >
+                <span>{m.label}</span>
+                {done[m.id] && <Check size={16} aria-label="Viewed" />}
+              </button>
+            ))}
+          </nav>
+          <div className="app-user">
+            <span aria-hidden="true">SR</span>
+            <p>Sam Rogers<br /><small>Operations Hub, BLR</small></p>
+          </div>
         </div>
 
-        <div className="product-panel" id={activeProduct.id}>
-          <div className="product-hero-row">
-            <div className="product-hero-left">
-              <div className="skylink-logo-wrap">
-                {activeProduct.logo}
-                <span className="skylink-wordmark">
-                  {activeProduct.name}
-                </span>
-              </div>
-
-              <p className="product-tagline">
-                {activeProduct.tagline}
-              </p>
-
-              <div className="product-platform-note">
-                <Info size={18} className="platform-note-icon" />
-                <p>
-                  {activeProduct.platformNote}
-                </p>
-              </div>
-
-              <p className="product-description">
-                {activeProduct.description}
-              </p>
-
-              <div className="product-cta-row">
-                <a href="/#contact" className="btn-primary">
-                  Request a Demo
-                  <ArrowRight size={15} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <div className="product-hero-right">
-              <div className="product-audience-section">
-                <span className="section-eyebrow">
-                  Ideal For
-                </span>
-                <div className="product-audience-grid">
-                  {activeProduct.audience.map((aud, i) => (
-                    <div key={i} className="audience-card">
-                      <strong className="audience-name">{aud.name}</strong>
-                      <p className="audience-benefit">{aud.benefit}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+        <div className="app-main">
+          <div className="app-toolbar">
+            <strong>{DEMO_MODULES.find((m) => m.id === appActiveTab).label}</strong>
+            <span>Sample data</span>
           </div>
 
-          <div className="business-outcomes">
-            <span className="section-eyebrow">
-              Business Outcomes
-            </span>
-
-            <div className="outcomes-grid">
-              {activeProduct.outcomes.map((out, i) => (
-                <div
-                  key={i}
-                  className={`outcome-card ${activeOutcomePopover === i ? 'active' : ''}`}
-                  onMouseEnter={(e) => triggerPopover(e.currentTarget, i)}
-                  onMouseLeave={() => setActiveOutcomePopover(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (activeOutcomePopover === i) {
-                      setActiveOutcomePopover(null);
-                    } else {
-                      triggerPopover(e.currentTarget, i);
-                    }
-                  }}
-                >
-                  <div className="outcome-card-clip">
-                    <span className="outcome-card-line" />
-                  </div>
-                  <span className="outcome-card-text">{out.title}</span>
-
-                  {activeOutcomePopover === i && (
-                    <div className={`outcome-popover popover-${popoverAlign}`} onClick={(e) => e.stopPropagation()}>
-                      <div className="outcome-popover-arrow" />
-                      <h4 className="outcome-popover-title">{out.title}</h4>
-
-                      <div className="popover-row">
-                        <span className="popover-label">How {activeProduct.name} Helps</span>
-                        <span className="popover-value">{out.how}</span>
-                      </div>
-
-                      <div className="popover-row">
-                        <span className="popover-label">Business Impact</span>
-                        <span className="popover-value">{out.impact}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {activeProduct.id === 'skylnk' && (
-            <div className="skylnk-app-simulation-section">
-              <div className="demo-story-header">
-                <span className="demo-eyebrow">Interactive Demonstration</span>
-                <h2 className="demo-title">
-                  Experience Skylnk in <span style={{ whiteSpace: 'nowrap' }}>Real-Time.</span> <span className="demo-title-muted">Simulated Product Tour.</span>
-                </h2>
-                <p className="demo-lead">
-                  The interactive demo below replicates the look and feel of the Skylnk enterprise SaaS product. Switch between modules using the left sidebar.
-                </p>
-              </div>
-
-              {/* Compact Top Info Banner */}
-              <div className="demo-top-info-banner">
-                <div className="banner-text-content">
-                  <Info size={16} className="banner-info-icon" />
-                  <div className="banner-text-inner">
-                    <span className="banner-title-text">Interactive Product Demo</span>
-                    <p>
-                      Explore a guided demonstration of Skylnk using realistic sample operational data. This experience showcases selected Business Intelligence dashboards, predictive forecasting, and AI-powered operational insights. The complete platform includes additional analytics, drill-down reports, enterprise capabilities, and many more.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Simulated App Shell Viewport */}
-              <div className="skylnk-app-shell">
-                {/* Left Sidebar */}
-                <div className="app-shell-sidebar">
-                  {/* Brand Row */}
-                  <div className="sidebar-logo-row">
-                    <img src={skylinkLogo} alt="Skylnk Logo" className="sidebar-logo-img" />
-                    <span className="sidebar-brand-name">SkyLnk</span>
-                  </div>
-
-                  {/* Profile Info */}
-                  <div className="sidebar-profile-card">
-                    <div className="profile-avatar">SR</div>
-                    <div className="profile-info">
-                      <span className="profile-name">Sam Rogers</span>
-                      <span className="profile-role">Operations Hub • BLR</span>
-                    </div>
-                  </div>
-
-                  {/* Nav Links */}
-                  <div className="sidebar-nav-links">
-                    {[
-                      { id: 'cargo-pulse', label: 'Business Intelligence & Cargo Pulse' },
-                      { id: 'predictions', label: 'Cargo Forecasting' },
-                      { id: 'rise-dip', label: 'AI Driven Diagnosis' }
-                    ].map((link) => {
-                      const stepState =
-                        link.id === 'cargo-pulse' ? (biLoaded ? 'completed' : (appActiveTab === 'cargo-pulse' ? 'active' : 'upcoming')) :
-                          link.id === 'predictions' ? (predLoaded ? 'completed' : (appActiveTab === 'predictions' ? 'active' : 'upcoming')) :
-                            (rdLoaded ? 'completed' : (appActiveTab === 'rise-dip' ? 'active' : 'upcoming'));
-
-                      const indicatorChar =
-                        link.id === 'cargo-pulse' ? (biLoaded ? '✓' : (appActiveTab === 'cargo-pulse' ? '●' : '○')) :
-                          link.id === 'predictions' ? (predLoaded ? '✓' : (appActiveTab === 'predictions' ? '●' : '○')) :
-                            (rdLoaded ? '✓' : (appActiveTab === 'rise-dip' ? '●' : '○'));
-
-                      return (
-                        <button
-                          key={link.id}
-                          className={`sidebar-nav-item ${appActiveTab === link.id ? 'active' : ''}`}
-                          onClick={() => setAppActiveTab(link.id)}
-                        >
-                          <div className="nav-item-inner">
-                            <span className={`nav-progress-dot state-${stepState}`}>
-                              {indicatorChar}
-                            </span>
-                            <span>{link.label}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Right Main workspace */}
-                <div className="app-shell-main">
-                  {/* Internal top navbar */}
-                  <div className="app-main-topbar">
-                    <div className="topbar-left">
-                      <span className="topbar-page-title">
-                        {appActiveTab === 'cargo-pulse' && 'Business Intelligence & Cargo Pulse'}
-                        {appActiveTab === 'predictions' && 'Cargo Forecasting'}
-                        {appActiveTab === 'rise-dip' && 'AI Driven Diagnosis'}
-                      </span>
-                    </div>
-                    <div className="topbar-right">
-                      <span className="topbar-demo-indicator">Interactive Demo • Sample Operational Data</span>
-                      <div className="topbar-avatar">SR</div>
-                    </div>
-                  </div>
-
-                  {/* Page view content container */}
                   <div className="app-main-workspace">
 
                     {/* 2. Cargo Pulse View (BI) */}
@@ -1056,20 +774,19 @@ const ProductsPage = () => {
                       <div className="app-page-cargo-pulse">
                         {!biLoading && !biLoaded && (
                           <div className="app-launch-card">
-                            <div className="launch-card-icon-wrap"><BarChart2 size={32} /></div>
+                            <div className="launch-card-icon-wrap"><BarChart2 size={32} strokeWidth={1.5} aria-hidden="true" /></div>
                             <h3>Launch BI & Cargo Pulse Dashboard</h3>
                             <p>
                               Explore airline, agent, commodity, revenue, and tonnage performance with shed, station, and regional drill-down analysis.
                             </p>
-                            <button className="btn-primary btn-demo-launch" onClick={handleLaunchBI}>
-                              <Play size={14} />
+                            <button className="btn btn--prominent" onClick={handleLaunchBI}>
                               Launch BI Demo
                             </button>
                           </div>
                         )}
 
                         {biLoading && (
-                          <div className="app-loading-container">
+                          <div className="app-loading-container" role="status">
                             <div className="app-loading-spinner-wrap">
                               <div className="loading-spinner"></div>
                             </div>
@@ -1107,20 +824,19 @@ const ProductsPage = () => {
                       <div className="app-page-predictions">
                         {!predLoading && !predLoaded && (
                           <div className="app-launch-card">
-                            <div className="launch-card-icon-wrap"><Brain size={32} /></div>
+                            <div className="launch-card-icon-wrap"><Brain size={32} strokeWidth={1.5} aria-hidden="true" /></div>
                             <h3>Cargo Forecasting Engine</h3>
                             <p>
                               Forecast cargo weight and volumes using historical shipment patterns across airlines and commodities.
                             </p>
-                            <button className="btn-primary btn-demo-launch" onClick={handleRunPredict}>
-                              <Sparkles size={14} />
+                            <button className="btn btn--prominent" onClick={handleRunPredict}>
                               Forecast Cargo Demand
                             </button>
                           </div>
                         )}
 
                         {predLoading && (
-                          <div className="app-loading-container">
+                          <div className="app-loading-container" role="status">
                             <div className="app-checklist-loading">
                               {[
                                 'Loading historical cargo data...',
@@ -1148,64 +864,51 @@ const ProductsPage = () => {
                           <div className="app-results-container">
                             {/* Actions bar at the top */}
                             <div className="predictions-top-actions">
-                              <button className="btn-embed-action btn-reset" onClick={handleRunPredict}>
+                              <button className="btn btn--plain app-small-btn" onClick={handleRunPredict}>
                                 <RefreshCw size={14} />
                                 <span>Run Another Forecast</span>
                               </button>
                             </div>
 
-                            {/* Purple Header Bar (matching screenshot) */}
-                            <div className="predictions-purple-header">
-                              <div className="purple-header-left">
-                                <div className="purple-date-badge">
+                            {/* Active filters */}
+                            <div className="forecast-filters">
+                                <div className="forecast-date">
                                   <Calendar size={14} />
                                   <span>{predScenario.dateRange}</span>
                                 </div>
-                                <span className="purple-filter-pill">All Airlines</span>
-                                <span className="purple-filter-pill">All Commodities</span>
-                              </div>
-                              <div className="purple-header-right">
-                                <div className="purple-stat-badge">
-                                  <span className="purple-stat-lbl">DAYS</span>
-                                  <span className="purple-stat-val">7</span>
-                                </div>
-                                <div className="purple-stat-badge">
-                                  <span className="purple-stat-lbl">OK</span>
-                                  <span className="purple-stat-val">7</span>
-                                </div>
-                              </div>
+                                <span className="forecast-pill">All Airlines</span>
+                                <span className="forecast-pill">All Commodities</span>
                             </div>
 
                             {/* Sub-tabs Navigation */}
-                            <div className="predictions-subtabs-bar">
-                              <button className={`pred-subtab-btn ${predTab === 'airlines' ? 'active' : ''}`} onClick={() => setPredTab('airlines')}>
-                                Airlines ({predScenario.airlines.length + 6})
-                              </button>
-                              <button className={`pred-subtab-btn ${predTab === 'totals' ? 'active' : ''}`} onClick={() => setPredTab('totals')}>
-                                Totals
-                              </button>
-                              <button className={`pred-subtab-btn ${predTab === 'commodities' ? 'active' : ''}`} onClick={() => setPredTab('commodities')}>
-                                Commodities ({predScenario.commodities.length + 5})
-                              </button>
-                              <button className={`pred-subtab-btn ${predTab === 'daily' ? 'active' : ''}`} onClick={() => setPredTab('daily')}>
-                                Daily (7)
-                              </button>
-                            </div>
+                            <Segmented
+                              label="Forecast breakdown"
+                              idBase="forecast"
+                              className="segmented--small"
+                              items={[
+                                { id: 'airlines', label: 'Airlines' },
+                                { id: 'totals', label: 'Totals' },
+                                { id: 'commodities', label: 'Commodities' },
+                                { id: 'daily', label: 'Daily' },
+                              ]}
+                              value={predTab}
+                              onChange={setPredTab}
+                            />
 
                             {/* Tab CONTENT: Airlines */}
                             {predTab === 'airlines' && (
-                              <div className="predictions-tab-content fade-in-up">
+                              <div className="predictions-tab-content" role="tabpanel" id="forecast-panel" aria-labelledby={`forecast-tab-${predTab}`}>
                                 <div className="table-title-row">
                                   <h5>Airline Breakdown</h5>
-                                  <span className="row-count-badge">23 rows</span>
+                                  <span className="row-count">10 of 23 shown</span>
                                 </div>
                                 <div className="pred-table-wrap">
                                   <table className="pred-data-table">
                                     <thead>
                                       <tr>
-                                        <th>AIRLINE</th>
-                                        <th>STATED WEIGHT (KG) ▼</th>
-                                        <th>RECEIVED WEIGHT (KG) ⇅</th>
+                                        <th scope="col">Airline</th>
+                                        <th scope="col">Stated weight (kg)</th>
+                                        <th scope="col">Received weight (kg)</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1230,15 +933,12 @@ const ProductsPage = () => {
                                     </tbody>
                                   </table>
                                 </div>
-                                <button className="pred-table-footer-btn">
-                                  ▼ Show all 23 rows
-                                </button>
                               </div>
                             )}
 
                             {/* Tab CONTENT: Totals */}
                             {predTab === 'totals' && (
-                              <div className="predictions-tab-content fade-in-up">
+                              <div className="predictions-tab-content" role="tabpanel" id="forecast-panel" aria-labelledby={`forecast-tab-${predTab}`}>
                                 <div className="results-metrics-grid">
                                   <div className="results-metric-card-inner">
                                     <span className="rm-lbl">Forecast Weight</span>
@@ -1258,39 +958,39 @@ const ProductsPage = () => {
                                   </div>
                                 </div>
 
-                                <div className="results-chart-container" style={{ marginTop: '1.5rem' }}>
+                                <div className="results-chart-container">
                                   <span className="chart-header-title"><TrendingUp size={14} /> 7-Week Manifest Tonnage Trend</span>
                                   <div className="results-svg-wrapper">
-                                    <svg viewBox="0 0 500 150" className="animated-svg-linechart">
+                                    <svg viewBox="0 0 500 150" className="line-chart" role="img" aria-label={`Seven-week tonnage trend, ending at ${predScenario.weight}`}>
                                       <defs>
                                         <linearGradient id="chartGradApp" x1="0" y1="0" x2="0" y2="1">
-                                          <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.25" />
-                                          <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
+                                          <stop offset="0%" stopColor="var(--accent-text)" stopOpacity="0.25" />
+                                          <stop offset="100%" stopColor="var(--accent-text)" stopOpacity="0" />
                                         </linearGradient>
                                       </defs>
-                                      <line x1="0" y1="30" x2="500" y2="30" stroke="rgba(31, 61, 58, 0.08)" strokeDasharray="3,3" />
-                                      <line x1="0" y1="75" x2="500" y2="75" stroke="rgba(31, 61, 58, 0.08)" strokeDasharray="3,3" />
-                                      <line x1="0" y1="120" x2="500" y2="120" stroke="rgba(31, 61, 58, 0.08)" strokeDasharray="3,3" />
+                                      <line x1="0" y1="30" x2="500" y2="30" stroke="var(--separator)" strokeDasharray="3,3" />
+                                      <line x1="0" y1="75" x2="500" y2="75" stroke="var(--separator)" strokeDasharray="3,3" />
+                                      <line x1="0" y1="120" x2="500" y2="120" stroke="var(--separator)" strokeDasharray="3,3" />
 
                                       <path
-                                        d={`M 0 150 L 0 ${150 - predScenario.chartPoints[0] * 1.4} L 83 ${150 - predScenario.chartPoints[1] * 1.4} L 166 ${150 - predScenario.chartPoints[2] * 1.4} L 249 ${150 - predScenario.chartPoints[3] * 1.4} L 332 ${150 - predScenario.chartPoints[4] * 1.4} L 415 ${150 - predScenario.chartPoints[5] * 1.4} L 500 ${150 - predScenario.chartPoints[6] * 1.4} L 500 150 Z`}
+                                        d={`M 0 150 L 0 ${150 - predScenario.chartPoints[0] * 1.2} L 83 ${150 - predScenario.chartPoints[1] * 1.2} L 166 ${150 - predScenario.chartPoints[2] * 1.2} L 249 ${150 - predScenario.chartPoints[3] * 1.2} L 332 ${150 - predScenario.chartPoints[4] * 1.2} L 415 ${150 - predScenario.chartPoints[5] * 1.2} L 500 ${150 - predScenario.chartPoints[6] * 1.2} L 500 150 Z`}
                                         fill="url(#chartGradApp)"
                                       />
                                       <path
-                                        d={`M 0 ${150 - predScenario.chartPoints[0] * 1.4} L 83 ${150 - predScenario.chartPoints[1] * 1.4} L 166 ${150 - predScenario.chartPoints[2] * 1.4} L 249 ${150 - predScenario.chartPoints[3] * 1.4} L 332 ${150 - predScenario.chartPoints[4] * 1.4} L 415 ${150 - predScenario.chartPoints[5] * 1.4} L 500 ${150 - predScenario.chartPoints[6] * 1.4}`}
+                                        d={`M 0 ${150 - predScenario.chartPoints[0] * 1.2} L 83 ${150 - predScenario.chartPoints[1] * 1.2} L 166 ${150 - predScenario.chartPoints[2] * 1.2} L 249 ${150 - predScenario.chartPoints[3] * 1.2} L 332 ${150 - predScenario.chartPoints[4] * 1.2} L 415 ${150 - predScenario.chartPoints[5] * 1.2} L 500 ${150 - predScenario.chartPoints[6] * 1.2}`}
                                         fill="none"
-                                        stroke="var(--color-primary)"
+                                        stroke="var(--accent-text)"
                                         strokeWidth="3.5"
                                         className="svg-line-path"
                                       />
                                       {predScenario.chartPoints.map((pt, pidx) => (
                                         <circle
                                           key={pidx}
-                                          cx={pidx * 83}
-                                          cy={150 - pt * 1.4}
+                                          cx={(pidx * 500) / 6}
+                                          cy={150 - pt * 1.2}
                                           r="5"
-                                          fill="#ffffff"
-                                          stroke="var(--color-primary)"
+                                          fill="var(--bg-cell)"
+                                          stroke="var(--accent-text)"
                                           strokeWidth="2.5"
                                           className="svg-chart-circle"
                                         />
@@ -1308,18 +1008,18 @@ const ProductsPage = () => {
 
                             {/* Tab CONTENT: Commodities */}
                             {predTab === 'commodities' && (
-                              <div className="predictions-tab-content fade-in-up">
+                              <div className="predictions-tab-content" role="tabpanel" id="forecast-panel" aria-labelledby={`forecast-tab-${predTab}`}>
                                 <div className="table-title-row">
                                   <h5>Commodity Breakdown</h5>
-                                  <span className="row-count-badge">32 rows</span>
+                                  <span className="row-count">5 of 32 shown</span>
                                 </div>
                                 <div className="pred-table-wrap">
                                   <table className="pred-data-table">
                                     <thead>
                                       <tr>
-                                        <th>COMMODITY</th>
-                                        <th>STATED WEIGHT (KG)</th>
-                                        <th>RECEIVED WEIGHT (KG)</th>
+                                        <th scope="col">Commodity</th>
+                                        <th scope="col">Stated weight (kg)</th>
+                                        <th scope="col">Received weight (kg)</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1339,26 +1039,23 @@ const ProductsPage = () => {
                                     </tbody>
                                   </table>
                                 </div>
-                                <button className="pred-table-footer-btn">
-                                  ▼ Show all 32 rows
-                                </button>
                               </div>
                             )}
 
                             {/* Tab CONTENT: Daily */}
                             {predTab === 'daily' && (
-                              <div className="predictions-tab-content fade-in-up">
+                              <div className="predictions-tab-content" role="tabpanel" id="forecast-panel" aria-labelledby={`forecast-tab-${predTab}`}>
                                 <div className="table-title-row">
                                   <h5>Daily Cargo Forecast</h5>
-                                  <span className="row-count-badge">7 rows</span>
+                                  <span className="row-count">7 days</span>
                                 </div>
                                 <div className="pred-table-wrap">
                                   <table className="pred-data-table">
                                     <thead>
                                       <tr>
-                                        <th>DAY</th>
-                                        <th>PREDICTED WEIGHT (KG)</th>
-                                        <th>STATUS</th>
+                                        <th scope="col">Day</th>
+                                        <th scope="col">Predicted weight (kg)</th>
+                                        <th scope="col">Status</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1375,7 +1072,7 @@ const ProductsPage = () => {
                                           <td className="airline-name-cell"><strong>{row.day}</strong></td>
                                           <td className="bold-weight-cell">{row.mw}</td>
                                           <td>
-                                            <span className={`ap-status-pill ${row.status === 'Peak Inbound' ? 'status-peak' : ''}`} style={{ background: row.status === 'Peak Inbound' ? 'rgba(217, 119, 6, 0.08)' : 'rgba(0, 191, 165, 0.08)', color: row.status === 'Peak Inbound' ? '#d97706' : 'var(--color-primary-active)' }}>
+                                            <span className={row.status === 'Peak Inbound' ? 'pill pill--caution' : 'pill'}>
                                               {row.status}
                                             </span>
                                           </td>
@@ -1396,20 +1093,19 @@ const ProductsPage = () => {
                       <div className="app-page-rise-dip">
                         {!rdLoading && !rdLoaded && (
                           <div className="app-launch-card">
-                            <div className="launch-card-icon-wrap"><Radar size={32} /></div>
+                            <div className="launch-card-icon-wrap"><Radar size={32} strokeWidth={1.5} aria-hidden="true" /></div>
                             <h3>AI Root Cause Analysis</h3>
                             <p>
                               Compare cargo movements between periods, detect anomalies, and view AI-generated insights.
                             </p>
-                            <button className="btn-primary btn-demo-launch" onClick={handleRunAnalysis}>
-                              <Play size={14} />
-                              AI Driven Diagnosis
+                            <button className="btn btn--prominent" onClick={handleRunAnalysis}>
+                              Run AI Diagnosis
                             </button>
                           </div>
                         )}
 
                         {rdLoading && (
-                          <div className="app-loading-container">
+                          <div className="app-loading-container" role="status">
                             <div className="app-checklist-loading">
                               {[
                                 'Loading operational history...',
@@ -1437,10 +1133,10 @@ const ProductsPage = () => {
                           <div className="app-results-container">
                             <div className="app-results-header">
                               <div className="results-header-info">
-                                <span className="results-badge-meta">HISTORICAL CSV VS PRIOR PERIOD</span>
+                                <span className="results-badge-meta">Compared with the prior period</span>
                                 <h4>{rdScenario.title}</h4>
                               </div>
-                              <button className="btn-embed-action btn-reset" onClick={handleRunAnalysis}>
+                              <button className="btn btn--plain app-small-btn" onClick={handleRunAnalysis}>
                                 <RefreshCw size={14} />
                                 <span>Run Another Analysis</span>
                               </button>
@@ -1448,12 +1144,12 @@ const ProductsPage = () => {
 
                             {/* Staggered Reveal Blocks */}
                             {rdRevealStep >= 1 && (
-                              <div className="app-reveal-block results-summary-card rd-summary-top-card fade-in-up">
+                              <div className="results-summary-card rd-summary-top-card fade-in-up">
                                 <div className="rd-top-left">
-                                  <span className="rd-top-arrow">→</span>
+                                  {rdScenario.statusType === 'rise' ? <TrendingUp size={20} aria-hidden="true" /> : <TrendingDown size={20} aria-hidden="true" />}
                                   <span className={`rd-top-status status-${rdScenario.statusType}`}>{rdScenario.status}</span>
-                                  <span className="rd-top-conf">{rdScenario.confidence}</span>
-                                  <span className="rd-top-context">{rdScenario.contextName}</span>
+                                  <span className="rd-top-conf">{sentence(rdScenario.confidence)}</span>
+                                  <span className="rd-top-context">{sentence(rdScenario.contextName)}</span>
                                 </div>
                                 <div className={`rd-top-right-yoy ${rdScenario.yoyClass}`}>
                                   {rdScenario.yoy}
@@ -1463,7 +1159,7 @@ const ProductsPage = () => {
                             )}
 
                             {rdRevealStep >= 2 && (
-                              <div className="app-reveal-block results-metrics-grid rd-metrics-row fade-in-up">
+                              <div className="results-metrics-grid rd-metrics-row fade-in-up">
                                 <div className="results-metric-card-inner">
                                   <span className="rm-lbl">Selected Period</span>
                                   <span className="rm-val">{rdScenario.selectedMetricVal}</span>
@@ -1483,22 +1179,23 @@ const ProductsPage = () => {
                             )}
 
                             {rdRevealStep >= 3 && (
-                              <div className="app-reveal-block rd-subtabs-nav-bar fade-in-up">
-                                <button className={`rd-subtab-btn-app ${rdTab === 'overview' ? 'active' : ''}`} onClick={() => setRdTab('overview')}>
-                                  <Eye size={14} /> Overview
-                                </button>
-                                <button className={`rd-subtab-btn-app ${rdTab === 'routes' ? 'active' : ''}`} onClick={() => setRdTab('routes')}>
-                                  <Truck size={14} /> Routes
-                                </button>
-                                <button className={`rd-subtab-btn-app ${rdTab === 'airports' ? 'active' : ''}`} onClick={() => setRdTab('airports')}>
-                                  <MapPin size={14} /> Airports
-                                </button>
-                              </div>
+                              <Segmented
+                                label="Diagnosis detail"
+                                idBase="diagnosis"
+                                className="segmented--small"
+                                items={[
+                                  { id: 'overview', label: 'Overview' },
+                                  { id: 'routes', label: 'Routes' },
+                                  { id: 'airports', label: 'Airports' },
+                                ]}
+                                value={rdTab}
+                                onChange={setRdTab}
+                              />
                             )}
 
                             {/* Tab Content Overview */}
                             {rdRevealStep >= 4 && rdTab === 'overview' && (
-                              <div className="app-reveal-block rd-tab-content-panel fade-in-up">
+                              <div className="rd-tab-content-panel fade-in-up" role="tabpanel" id="diagnosis-panel" aria-labelledby={`diagnosis-tab-${rdTab}`}>
                                 <div className="rd-ai-callout-box">
                                   <div className="rd-ai-callout-title">
                                     <Sparkles size={14} />
@@ -1508,7 +1205,7 @@ const ProductsPage = () => {
                                 </div>
 
                                 <div className="rd-signals-breakdown">
-                                  <h5>Signal Breakdown ({rdScenario.signals.length} signals detected)</h5>
+                                  <h5>{rdScenario.signals.length} signals detected</h5>
                                   <div className="rd-signals-stack">
                                     {rdScenario.signals.map((sig, sidx) => (
                                       <div key={sidx} className={`rd-signal-card impact-${sig.impactType}`}>
@@ -1516,7 +1213,7 @@ const ProductsPage = () => {
                                           {sig.type === 'route' ? <Truck size={14} /> : <Calendar size={14} />}
                                           <span>{sig.text}</span>
                                         </div>
-                                        <span className={`rd-signal-impact-tag impact-${sig.impactType}`}>{sig.impact}</span>
+                                        <span className={`rd-signal-impact-tag impact-${sig.impactType}`}>{sentence(sig.impact)} impact</span>
                                       </div>
                                     ))}
                                   </div>
@@ -1526,17 +1223,17 @@ const ProductsPage = () => {
 
                             {/* Tab Content Routes */}
                             {rdRevealStep >= 4 && rdTab === 'routes' && (
-                              <div className="app-reveal-block rd-tab-content-panel fade-in-up">
+                              <div className="rd-tab-content-panel fade-in-up" role="tabpanel" id="diagnosis-panel" aria-labelledby={`diagnosis-tab-${rdTab}`}>
                                 <div className="rd-table-wrap">
                                   <table className="rd-data-table-app">
                                     <thead>
                                       <tr>
-                                        <th>Route</th>
-                                        <th>Current Vol</th>
-                                        <th>Prior Vol</th>
-                                        <th>Abs Change</th>
-                                        <th>YoY Change</th>
-                                        <th>Contribution</th>
+                                        <th scope="col">Route</th>
+                                        <th scope="col">Current Vol</th>
+                                        <th scope="col">Prior Vol</th>
+                                        <th scope="col">Abs Change</th>
+                                        <th scope="col">YoY Change</th>
+                                        <th scope="col">Contribution</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1558,7 +1255,7 @@ const ProductsPage = () => {
 
                             {/* Tab Content Airports */}
                             {rdRevealStep >= 4 && rdTab === 'airports' && (
-                              <div className="app-reveal-block rd-tab-content-panel fade-in-up">
+                              <div className="rd-tab-content-panel fade-in-up" role="tabpanel" id="diagnosis-panel" aria-labelledby={`diagnosis-tab-${rdTab}`}>
                                 <div className="rd-airports-grid-app">
                                   {rdScenario.airports.map((ap, apidx) => (
                                     <div key={apidx} className="rd-airport-card-app">
@@ -1577,7 +1274,7 @@ const ProductsPage = () => {
                                         </div>
                                         <div className="rd-ap-row">
                                           <span>Status</span>
-                                          <span className="rd-ap-status-pill">{ap.status}</span>
+                                          <span className="pill">{ap.status}</span>
                                         </div>
                                       </div>
                                     </div>
@@ -1590,127 +1287,145 @@ const ProductsPage = () => {
                       </div>
                     )}
                   </div>
-                </div>
+        </div>
+      </div>
+
+      {rdLoaded && (
+        <div className="demo-more">
+          <div>
+            <h3 className="title-2">Explore the full Skylnk platform</h3>
+            <p className="secondary">
+              A personalized demonstration includes the complete analytics platform, live operational
+              workflows, and advanced reporting.
+            </p>
+            <Link to="/#contact" className="btn btn--plain">Book a Personalized Demo</Link>
+          </div>
+          <ul>
+            {PLATFORM_INCLUDES.map((x) => <li key={x}>{x}</li>)}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ---------- Page ---------- */
+const ProductsPage = () => {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const switcherRef = useRef(null);
+  const product = PRODUCTS.find((p) => p.id === hash.slice(1)) ?? PRODUCTS[0];
+
+  // Arriving from a deep link such as /products#roadlnk lands on that product.
+  useEffect(() => {
+    if (window.location.hash) switcherRef.current?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
+  const select = (id) => navigate(`#${id}`, { replace: true, preventScrollReset: true });
+
+  return (
+    <main className="products" id="main">
+      <header className="container products-hero">
+        <h1><span>Software built for aviation. </span><span>Not adapted for it.</span></h1>
+        <p className="lead">
+          Designed specifically for airlines, cargo terminals and ground handling operations.
+          Pebbl’s products transform operational data into actionable intelligence that improves
+          visibility, efficiency and decision-making.
+        </p>
+      </header>
+
+      <div className="products-switcher" ref={switcherRef}>
+        <Segmented
+          label="Products"
+          idBase="product"
+          items={PRODUCTS.map((p) => ({ id: p.id, label: p.name }))}
+          value={product.id}
+          onChange={select}
+        />
+      </div>
+
+      <div role="tabpanel" id="product-panel" aria-labelledby={`product-tab-${product.id}`} key={product.id}>
+        <section className="container product-intro">
+          <div>
+            <h2 className="product-name">{product.name}</h2>
+            <p className="product-kind">{product.tag}</p>
+            <p className="title-2">{product.tagline}</p>
+            <p className="secondary">{product.description}</p>
+            <Link to="/#contact" className="btn btn--prominent">Request a Demo</Link>
+          </div>
+          <Cairn active={product.id} />
+        </section>
+
+        <section className="container product-audience" aria-label={`Who ${product.name} is for`}>
+          <h3 className="title-3">Ideal for</h3>
+          <dl>
+            {product.audience.map((a) => (
+              <div key={a.name}>
+                <dt>{a.name}</dt>
+                <dd>{a.benefit}</dd>
               </div>
+            ))}
+          </dl>
+        </section>
 
-              {/* Post-Analysis Transition & CTA */}
-              {rdLoaded && (
-                <div className="demo-post-analysis-cta fade-in-up">
-                  <hr className="cta-divider" />
-                  <div className="cta-content-wrapper">
-                    <h3>Explore the Full Skylnk Platform</h3>
-                    <p className="cta-description" style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', lineHeight: '1.6', margin: '0 auto', maxWidth: '600px' }}>
-                      The interactive demo showcases a selection of Skylnk's capabilities. A personalized demonstration includes the complete analytics platform, live operational workflows, and advanced reporting.
-                    </p>
-                    <p className="cta-intro">The complete Skylnk platform includes:</p>
-                    <div className="cta-features-grid">
-                      <div className="cta-feature-item">
-                        <span className="check-icon">✓</span>
-                        <span>Business Intelligence & Cargo Pulse dashboards</span>
-                      </div>
-                      <div className="cta-feature-item">
-                        <span className="check-icon">✓</span>
-                        <span>Airline, Agent & Commodity performance analytics</span>
-                      </div>
-                      <div className="cta-feature-item">
-                        <span className="check-icon">✓</span>
-                        <span>Regional, Country & Station drill-down reporting</span>
-                      </div>
-                      <div className="cta-feature-item">
-                        <span className="check-icon">✓</span>
-                        <span>SLA & EDI operational monitoring dashboards</span>
-                      </div>
-                      <div className="cta-feature-item">
-                        <span className="check-icon">✓</span>
-                        <span>AI-powered cargo forecasting</span>
-                      </div>
-                      <div className="cta-feature-item cta-feature-more">
-                        <span className="check-icon">✓</span>
-                        <span>And many more...</span>
-                      </div>
-                    </div>
-                    <a
-                      href="https://vahanti.com/book-demo"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-primary post-cta-btn"
-                    >
-                      Book a Personalized Demo
-                    </a>
-                  </div>
-                  <hr className="cta-divider" />
-                </div>
-              )}
-
-            </div>
-          )}
-
-          <div className="features-section">
-            <span className="section-eyebrow">
-              What {activeProduct.name} Does
-            </span>
-
-            <div className="features-grid">
-              {activeProduct.features.map((feature, index) => (
-                <div
-                  className={`feature-card${feature.wide ? ' wide' : ''}`}
-                  key={index}
-                >
-                  <div className="feature-header">
-                    <div className="feature-icon-wrap">
-                      {feature.icon}
-                    </div>
-
-                    <h3 className="feature-title">
-                      {feature.title}
-                    </h3>
-                  </div>
-
-                  {feature.description && (
-                    <p className="feature-desc-text">
-                      {feature.description}
-                    </p>
-                  )}
-
-                  <ul className="feature-bullets">
-                    {feature.bullets.map((bullet, bulletIndex) => (
-                      <li key={bulletIndex}>
-                        <CheckCircle
-                          size={14}
-                          className="feature-check"
-                        />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <section className="section section--grouped">
+          <div className="container">
+            <h2 className="title-1">Business outcomes</h2>
+            <div className="outcomes">
+              {product.outcomes.map((o) => (
+                <article key={o.title}>
+                  <h3 className="title-3">{o.title}</h3>
+                  <p className="secondary">{o.how}</p>
+                  <p>{o.impact}</p>
+                </article>
               ))}
             </div>
           </div>
+        </section>
 
-          <div className="product-bottom-cta">
-            <div className="product-bottom-cta-text">
-              <h2>
-                {activeProduct.id === 'skylnk'
-                  ? 'Operational Intelligence for Better Cargo Decisions'
-                  : `See how ${activeProduct.name} can improve cargo operational performance.`}
-              </h2>
+        {product.id === 'skylnk' && (
+          <div className="section"><div className="container"><SkylnkDemo /></div></div>
+        )}
 
-              <p>
-                {activeProduct.id === 'skylnk'
-                  ? 'Discover how Skylnk combines business intelligence, operational monitoring, predictive analytics, and AI-powered insights to help cargo businesses make faster, smarter operational decisions.'
-                  : 'Schedule a tailored demonstration based on your cargo environment, operational workflows and business objectives.'}
-              </p>
+        <section className={`section${product.id === 'skylnk' ? ' section--grouped' : ''}`}>
+          <div className="container">
+            <h2 className="title-1">What {product.name} does</h2>
+            <div className="features">
+              {product.features.map(({ icon: Icon, title, description, bullets }) => (
+                <article key={title}>
+                  <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
+                  <div>
+                    <h3 className="title-3">{title}</h3>
+                    {description && <p className="secondary">{description}</p>}
+                  </div>
+                  <ul>
+                    {bullets.map((b, i) => <li key={i}>{b}</li>)}
+                  </ul>
+                </article>
+              ))}
             </div>
-
-            <a href="/#contact" className="btn-primary">
-              {activeProduct.id === 'skylnk' ? 'Request a Skylnk Demo' : 'Book a Demo Call'}
-              <ArrowRight size={15} aria-hidden="true" />
-            </a>
           </div>
-        </div>
+        </section>
+
+        <section className="section product-cta">
+          <div className="container">
+            <h2 className="title-1">
+              {product.id === 'skylnk'
+                ? 'Operational intelligence for better cargo decisions.'
+                : `See how ${product.name} can improve cargo operational performance.`}
+            </h2>
+            <p className="lead">
+              {product.id === 'skylnk'
+                ? 'Discover how Skylnk combines business intelligence, operational monitoring, predictive analytics, and AI-powered insights to help cargo businesses make faster, smarter operational decisions.'
+                : 'Schedule a tailored demonstration based on your cargo environment, operational workflows and business objectives.'}
+            </p>
+            <Link to="/#contact" className="btn btn--prominent">
+              {product.id === 'skylnk' ? 'Request a Skylnk Demo' : 'Book a Demo Call'}
+            </Link>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 };
 
