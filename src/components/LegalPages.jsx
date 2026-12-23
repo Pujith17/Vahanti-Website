@@ -43,13 +43,13 @@ export const PrivacyPolicy = () => (
         <p>Contact and enquiry data is retained for up to 24 months from the date of last contact, unless a longer retention period is required by law or contractual obligation. Technical usage data is retained for up to 14 months.</p>
 
         <h2>8. Your Rights</h2>
-        <p>Depending on your jurisdiction, you may have the right to: access your personal data; correct inaccuracies; request erasure; object to or restrict processing; and data portability. To exercise any of these rights, contact us at <strong>hello@pebbl.in</strong>. We will respond within 30 days.</p>
+        <p>Depending on your jurisdiction, you may have the right to: access your personal data; correct inaccuracies; request erasure; object to or restrict processing; and data portability. To exercise any of these rights, contact us at <strong>info@pebbltech.in</strong>. We will respond within 30 days.</p>
 
         <h2>9. Data Security</h2>
         <p>We implement appropriate technical and organisational measures to protect personal data against unauthorised access, loss, or disclosure. All data transmissions to our website use TLS encryption.</p>
 
         <h2>10. Contact</h2>
-        <p>For any questions regarding this Privacy Policy, contact: <strong>Pebbl Technologies Pvt. Ltd.</strong>, Bengaluru, Karnataka 560001, India. Email: hello@pebbl.in</p>
+        <p>For any questions regarding this Privacy Policy, contact: <strong>Pebbl Technologies Pvt. Ltd.</strong>, Bengaluru, Karnataka 560001, India. Email: info@pebbltech.in</p>
       </div>
     </div>
   </section>
@@ -90,7 +90,7 @@ export const TermsOfService = () => (
         <p>We reserve the right to update these Terms at any time. Changes will be posted on this page with an updated date. Continued use of the website following any update constitutes acceptance of the revised Terms.</p>
 
         <h2>9. Contact</h2>
-        <p>For questions about these Terms, contact: <strong>Pebbl Technologies Pvt. Ltd.</strong>, Bengaluru, Karnataka 560001, India. Email: hello@pebbl.in</p>
+        <p>For questions about these Terms, contact: <strong>Pebbl Technologies Pvt. Ltd.</strong>, Bengaluru, Karnataka 560001, India. Email: info@pebbltech.in</p>
       </div>
     </div>
   </section>

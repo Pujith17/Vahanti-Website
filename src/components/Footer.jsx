@@ -31,7 +31,7 @@ const Footer = () => (
           <h2>Connect</h2>
           <ul>
             <li><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-            <li><a href="mailto:support@pebbl.in">Email</a></li>
+            <li><a href="mailto:info@pebbltech.in">Email</a></li>
           </ul>
         </nav>
 

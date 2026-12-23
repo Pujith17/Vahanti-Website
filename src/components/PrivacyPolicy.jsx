@@ -213,7 +213,7 @@ const PrivacyPolicy = () => {
                 India.
               </p>
               <p>
-                Email: <a href="mailto:support@pebbl.in">support@pebbl.in</a>
+                Email: <a href="mailto:info@pebbltech.in">info@pebbltech.in</a>
               </p>
             </section>
           </div>

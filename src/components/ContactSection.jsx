@@ -103,7 +103,7 @@ const ContactSection = () => {
           </p>
 
           <dl>
-            <div><dt>Email</dt><dd><a className="text-link" href="mailto:support@pebbl.in">support@pebbl.in</a></dd></div>
+            <div><dt>Email</dt><dd><a className="text-link" href="mailto:info@pebbltech.in">info@pebbltech.in</a></dd></div>
             <div><dt>Location</dt><dd>Bengaluru, Karnataka</dd></div>
             <div><dt>Business hours</dt><dd>Mon–Fri, 9:00 AM–6:00 PM IST</dd></div>
           </dl>
@@ -165,7 +165,7 @@ const ContactSection = () => {
                   <CircleAlert size={18} aria-hidden="true" />
                   <span>
                     Your message wasn’t sent. Check your connection and try again, or email{' '}
-                    <a href="mailto:support@pebbl.in">support@pebbl.in</a>.
+                    <a href="mailto:info@pebbltech.in">info@pebbltech.in</a>.
                   </span>
                 </p>
               )}
