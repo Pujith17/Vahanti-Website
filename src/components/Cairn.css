@@ -1,7 +1,7 @@
 /* Layer canvas is 1120 × 960; label positions are percentages of it. */
 .cairn { position: relative; width: 100%; max-width: 32rem; margin-inline: auto; }
 .cairn-art { position: relative; aspect-ratio: 1120 / 960; }
-.cairn-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cairn-art :is(img, .cairn-stone) { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .cairn-stone { animation: settle 0.9s var(--ease) backwards; transition: filter 0.35s, opacity 0.35s; }
 .cairn-stone--control-tower { animation-delay: 0.05s; }

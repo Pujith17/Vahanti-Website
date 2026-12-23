@@ -4,6 +4,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ClaritySection from './components/ClaritySection';
+import ProductTour from './components/ProductTour';
 import AboutSection, { PrinciplesSection } from './components/AboutSection';
 import ServicesSection from './components/ServicesSection';
 import ContactSection from './components/ContactSection';
@@ -12,7 +13,9 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import ProductsPage from './components/ProductsPage';
 import CookieBanner from './components/CookieBanner';
+import usePointerLight from './hooks/usePointerLight';
 import './clay.css';
+import './motion.css';
 
 /* Client-side routes don't scroll to #anchors by themselves. */
 const ScrollManager = () => {
@@ -36,6 +39,7 @@ const Home = () => (
   <main id="main">
     <HeroSection />
     <ClaritySection />
+    <ProductTour />
     <AboutSection />
     <ServicesSection />
     <PrinciplesSection />
@@ -43,22 +47,26 @@ const Home = () => (
   </main>
 );
 
-const App = () => (
-  <div className="site">
-    <a className="skip-link" href="#main">Skip to Content</a>
-    <ScrollManager />
-    <Navbar />
+const App = () => {
+  usePointerLight();
 
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/products" element={<ProductsPage />} />
-      <Route path="/privacy" element={<PrivacyPolicy />} />
-      <Route path="/terms" element={<TermsOfService />} />
-    </Routes>
+  return (
+    <div className="site">
+      <a className="skip-link" href="#main">Skip to Content</a>
+      <ScrollManager />
+      <Navbar />
 
-    <Footer />
-    <CookieBanner />
-  </div>
-);
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+      </Routes>
+
+      <Footer />
+      <CookieBanner />
+    </div>
+  );
+};
 
 export default App;

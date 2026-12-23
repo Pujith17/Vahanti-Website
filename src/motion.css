@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Motion
+   Everything here moves because of something the visitor does: a stone they
+   pick up, a scroll, the light under their pointer, the theme button.
+   Only transform, opacity and clip-path are animated, plus colour.
+   ========================================================================== */
+
+:root {
+  --pool-blue: #d3def0;
+  --pool-yellow: #efe6c9;
+  --pool-red: #f0d8d3;
+  --light: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme='dark'] {
+  --pool-blue: #0c1526;
+  --pool-yellow: #1d1807;
+  --pool-red: #230e0c;
+  --light: rgba(196, 240, 226, 0.13);
+}
+
+/* ---------- Stones you can pick up ---------- */
+.cairn-stone { transform-origin: 50% 88%; }
+.cairn-stone--skylnk { transform-origin: 50% 31%; }
+.cairn-stone--roadlnk { transform-origin: 48% 59%; }
+.cairn-grab { position: absolute; border-radius: 50%; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.cairn-grab--skylnk { inset: 5% 28.7% 69% 30%; }
+.cairn-grab--roadlnk { inset: 28% 21.3% 40.3% 16.5%; }
+.cairn-grab--control-tower { inset: 46% 4.6% 10.7% 7.7%; }
+.cairn.is-held, .cairn.is-held .cairn-grab { cursor: grabbing; }
+.cairn-hint { position: absolute; inset: calc(100% + 0.75rem) 0 auto; text-align: center; font-size: var(--text-subhead); color: var(--label-2); transition: opacity 0.3s; }
+.cairn.is-held .cairn-hint { opacity: 0; }
+.hero { padding-bottom: clamp(3.5rem, 5vw, 5rem); }
+/* The shadow on the ground fades and spreads as the whole stack is lifted */
+.cairn-shadow { transform-origin: 50% 82%; translate: var(--shift, 0) 0; scale: calc(1 + var(--lift, 0) * 0.5); }
+:root:not([data-theme='dark']) .cairn-shadow { opacity: calc(1 - var(--lift, 0) * 2.4); }
+@media (max-width: 900px) {
+  .cairn-labels { margin-top: 3.25rem; }
+  .cairn-label { translate: none !important; }
+}
+
+/* ---------- Light that follows the pointer ---------- */
+@property --lit { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .team-card, .features article, .section--grouped .features article, .outcomes article,
+  .product-audience dl > div, .tour-plate, .cairn-label a {
+    background-image: radial-gradient(
+      20rem circle at var(--light-x, 50%) var(--light-y, 0),
+      color-mix(in srgb, var(--light) calc(var(--lit) * 100%), transparent),
+      transparent
+    );
+    transition: --lit 0.3s ease;
+  }
+  .team-card:hover, .features article:hover, .outcomes article:hover,
+  .product-audience dl > div:hover, .tour-plate:hover, .cairn-label a:hover { --lit: 1; }
+}
+
+/* ---------- Scroll ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Two forces, one outcome: the cards close the gap as they arrive */
+    @media (min-width: 761px) {
+      #team { overflow-x: clip; }
+      .team-card { animation: join-left 1s linear both; animation-timeline: view(); animation-range: entry 0% contain 30%; }
+      .team-card:last-child { animation-name: join-right; }
+    }
+    .bar span { transform-origin: 0 50%; animation: fill 1s linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
+}
+@keyframes join-left { from { transform: translateX(-9vw) rotate(-3deg); } }
+@keyframes join-right { from { transform: translateX(9vw) rotate(3deg); } }
+@keyframes fill { from { transform: scaleX(0.04); } }
+
+/* ---------- Dark mode ripple ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: ripple 0.65s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes ripple {
+  from { clip-path: circle(0 at var(--ripple-x) var(--ripple-y)); }
+  to { clip-path: circle(var(--ripple-r) at var(--ripple-x) var(--ripple-y)); }
+}

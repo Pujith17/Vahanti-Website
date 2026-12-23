@@ -1,0 +1,79 @@
+.tour { --edge: clamp(0.5rem, 1.6vw, 1.5rem); view-timeline: --tour block; }
+
+.tour-stage {
+  position: sticky;
+  top: var(--edge);
+  height: calc(100svh - 2 * var(--edge));
+  margin-inline: var(--edge);
+  border-radius: var(--radius-basin);
+  background: var(--bg-2);
+  overflow: clip;
+}
+/* The rim of the pool sits over the stones */
+.tour-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--basin); }
+
+/* Colour of the pool, cross-faded so that scrolling never repaints the stage */
+.tour-pool { position: absolute; inset: 0; }
+
+/* The camera is a point on the stage; the stones hang from it. Without scroll-driven
+   animations, or with reduced motion, it frames the whole cairn and stays still. */
+.tour-camera {
+  position: absolute;
+  top: 50%;
+  left: 63%;
+  width: 34rem;
+  aspect-ratio: 1120 / 960;
+  transform-origin: 0 0;
+  transform: translate(-50%, -48%);
+}
+.tour-stone { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.tour-steps { position: relative; margin-top: calc(-100svh + var(--edge)); padding-inline: calc(var(--gutter) + var(--edge)); max-width: calc(var(--width) + 2 * var(--gutter)); margin-inline: auto; }
+.tour-step { display: flex; align-items: center; min-height: 125svh; }
+.tour-step:first-child, .tour-step:last-child { min-height: 100svh; }
+.tour-plate { width: min(30rem, 100%); padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius-lg); }
+.tour-kind { margin-top: 0.375rem; font-size: 1.1875rem; }
+.tour-plate .title-3 { margin-top: 1.5rem; }
+.tour-plate .btn { margin-top: 1.75rem; }
+
+@media (max-width: 760px) {
+  /* Plates cover the stones here, so frost keeps the text readable and scrolling light */
+  .tour-plate.glass--refracts { backdrop-filter: blur(12px) saturate(1.6); }
+  .tour-camera { top: 32%; left: 50%; width: 21rem; }
+  .tour-step { align-items: flex-end; padding-bottom: 12svh; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tour-camera {
+      width: clamp(44rem, 82vw, 78rem);
+      animation: tour-camera 1s linear both;
+      animation-timeline: --tour;
+      animation-range: contain;
+    }
+    .tour-stage { background: var(--pool-blue); }
+    /* Longhands on purpose: the build drops a shorthand that has no name */
+    .tour-pool { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tour; animation-range: contain; }
+    .tour-pool--yellow { background: var(--pool-yellow); animation-name: tour-yellow; }
+    .tour-pool--red { background: var(--pool-red); animation-name: tour-red; }
+    .tour-stone { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tour; animation-range: cover; }
+    .tour-stone--skylnk { animation-name: tour-sky; }
+    .tour-stone--roadlnk { animation-name: tour-road; }
+    .tour-stone--control-tower { animation-name: tour-tower; }
+
+    @media (max-width: 760px) { .tour-camera { width: 38rem; } }
+  }
+}
+
+/* Each hold is a stone at rest behind its plate; the percentages are its centre. */
+@keyframes tour-camera {
+  0%, 10% { transform: scale(1.12) translate(-54%, -7%); }
+  42%, 58% { transform: scale(0.86) translate(-47.6%, -43.4%); }
+  90%, 100% { transform: scale(0.66) translate(-51.5%, -81%); }
+}
+@keyframes tour-yellow { 0%, 10% { opacity: 0; } 42%, 100% { opacity: 1; } }
+@keyframes tour-red { 0%, 58% { opacity: 0; } 90%, 100% { opacity: 1; } }
+/* The stack is taken apart, and every stone turns slowly as it passes */
+@keyframes tour-sky { from { transform: translateY(-11%) rotate(-9deg); } to { transform: translateY(-34%) rotate(14deg); } }
+@keyframes tour-road { from { transform: translateY(12%) rotate(8deg); } to { transform: translateY(-12%) rotate(-8deg); } }
+@keyframes tour-tower { from { transform: translateY(30%) rotate(-10deg); } to { transform: translateY(12%) rotate(3deg); } }

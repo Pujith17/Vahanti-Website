@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const KEY = 'pebbl_theme';
 
@@ -27,11 +28,27 @@ const useTheme = () => {
     return () => system.removeEventListener('change', onChange);
   }, []);
 
-  const toggle = () => {
+  /* The new appearance spreads out from the button, like a ripple from a dropped pebble. */
+  const toggle = (e) => {
     const next = theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(KEY, next); } catch { /* still switches for this visit */ }
-    apply(next);
-    setTheme(next);
+    const swap = () => {
+      apply(next);
+      flushSync(() => setTheme(next));
+    };
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      swap();
+      return;
+    }
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const root = document.documentElement;
+    root.style.setProperty('--ripple-x', `${x}px`);
+    root.style.setProperty('--ripple-y', `${y}px`);
+    root.style.setProperty('--ripple-r', `${r}px`);
+    document.startViewTransition(swap);
   };
 
   return [theme, toggle];
