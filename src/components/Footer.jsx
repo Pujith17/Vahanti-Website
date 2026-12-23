@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import PebblePit from './PebblePit';
 import './Footer.css';
 
 const Footer = () => (
@@ -47,6 +48,7 @@ const Footer = () => (
         © 2026 Pebbl Technologies. All rights reserved. Bengaluru, Karnataka, India.
       </p>
     </div>
+    <PebblePit />
   </footer>
 );
 

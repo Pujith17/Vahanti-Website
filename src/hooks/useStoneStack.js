@@ -7,6 +7,9 @@ const HOME = { k: 210, c: 17 }; // spring back to the stack
 const RIDE = { k: 420, c: 30 }; // stones riding on a lifted one
 const REACH = 0.34; // how far a stone follows 1:1, as a share of the cairn's width
 const BARE_AT = 0.07; // gap at which the contact shadow has fully gone
+const LIFT = 0.055; // the chosen stone rises this far off the one below, as a share of the width
+const ROOM = 0.09; // and the stones above it make this much room
+const GROW = 0.12; // how much larger it gets as it comes forward
 const AWAY = 0.62; // how high a stone waits before it is placed, as a share of the width
 
 /* Follows the pointer 1:1, then gives less and less. */
@@ -24,16 +27,17 @@ const rubber = (v, limit) => {
  *
  * `placed` is how many stones are down, counted from the bottom; the rest wait out
  * of sight above and drop in when it goes up. `onPick(id)` runs when a stone is
- * clicked without being dragged.
+ * clicked without being dragged. `focus` is the id of a stone to lift out of the
+ * stack and bring forward.
  */
-const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
-  const options = useRef({ placed, onPick });
+const useStoneStack = (ref, { placed = ORDER.length, onPick, focus } = {}) => {
+  const options = useRef({ placed, onPick, focus });
   const wakeRef = useRef(null);
 
   useEffect(() => {
-    options.current = { placed, onPick };
+    options.current = { placed, onPick, focus };
     wakeRef.current?.();
-  }, [placed, onPick]);
+  }, [placed, onPick, focus]);
 
   useEffect(() => {
     const root = ref.current;
@@ -45,6 +49,7 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
       id,
       x: 0, y: 0, vx: 0, vy: 0,
       squash: 0, vs: 0,
+      near: 0, vn: 0,
       art: find('stone', id),
       grab: find('grab', id),
       label: find('label', id),
@@ -53,7 +58,17 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
 
     let width = root.offsetWidth;
     const isAway = (i) => i >= options.current.placed;
-    stones.forEach((s, i) => { if (isAway(i)) s.y = -AWAY * width; });
+    /* Where stone i rests: on the stack, or opened up around the chosen stone. */
+    const rest = (i) => {
+      const f = ORDER.indexOf(options.current.focus);
+      if (f < 0 || i < f) return 0;
+      const lift = f ? LIFT : 0;
+      return -(i === f ? lift : lift + ROOM) * width;
+    };
+    stones.forEach((s, i) => {
+      s.y = isAway(i) ? -AWAY * width : rest(i);
+      s.near = Number(s.id === options.current.focus);
+    });
     let held = null; // { i, id, startX, startY, x, y }
     let lean = 0; // the stack leans a little towards the pointer
     let visible = true;
@@ -65,7 +80,8 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
         const tilt = Math.max(-14, Math.min(14, s.vx * 0.012 + (s.x / width) * 16));
         s.art.style.translate = `${s.x.toFixed(2)}px ${s.y.toFixed(2)}px`;
         s.art.style.rotate = `${tilt.toFixed(2)}deg`;
-        s.art.style.scale = `${(1 + s.squash * 0.5).toFixed(4)} ${(1 - s.squash).toFixed(4)}`;
+        const size = 1 + s.near * GROW;
+        s.art.style.scale = `${(size * (1 + s.squash * 0.5)).toFixed(4)} ${(size * (1 - s.squash)).toFixed(4)}`;
         s.grab.style.translate = s.art.style.translate;
         s.grab.style.visibility = isAway(i) ? 'hidden' : '';
         s.art.style.opacity = isAway(i) || s.falling ? Math.max(0, Math.min(1, (AWAY + s.y / width) / 0.2)).toFixed(3) : '';
@@ -99,7 +115,7 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
           const { k, c } = riding ? RIDE : HOME;
           const damp = calm.matches || away ? 2 * Math.sqrt(k) : c;
           const tx = riding ? stones[i - 1].x : lean * (i + 1);
-          const ty = away ? -AWAY * width : riding ? stones[i - 1].y : 0;
+          const ty = away ? -AWAY * width : riding ? stones[i - 1].y : rest(i);
           s.vx += (k * (tx - s.x) - damp * s.vx) * dt;
           s.vy += (k * (ty - s.y) - damp * s.vy) * dt;
           s.x += s.vx * dt;
@@ -119,6 +135,10 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
         }
         s.vs += (-520 * s.squash - 22 * s.vs) * dt;
         s.squash += s.vs * dt;
+        const near = Number(s.id === options.current.focus);
+        s.vn += (HOME.k * (near - s.near) - (calm.matches ? 2 * Math.sqrt(HOME.k) : HOME.c) * s.vn) * dt;
+        s.near += s.vn * dt;
+        if (Math.abs(near - s.near) > 0.002 || Math.abs(s.vn) > 0.02) moving = true;
         if (Math.abs(s.squash) > 0.0005 || Math.abs(s.vs) > 0.01) moving = true;
       });
       return moving;

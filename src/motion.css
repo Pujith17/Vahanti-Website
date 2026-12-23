@@ -100,7 +100,56 @@
 .cargo--1 { background: #dba520; }
 .cargo--2 { background: #cf3f3a; }
 
+/* ---------- Products: the page takes the colour of the chosen stone ---------- */
+/* One recipe for all three: a neutral ground with some of the stone mixed in. */
+:root[data-product='skylnk'] { --stone: #3f74d8; }
+:root[data-product='roadlnk'] { --stone: #dba520; }
+:root[data-product='control-tower'] { --stone: #cb4a35; }
+:root[data-product] {
+  --stone-shade: color-mix(in oklab, var(--stone) 55%, #14110c);
+  --bg: color-mix(in oklab, var(--stone) 17%, #f7f8f7);
+  --bg-2: color-mix(in oklab, var(--stone) 22%, #f5f6f5);
+  --bg-cell: color-mix(in oklab, var(--stone) 6%, #fcfcfb);
+  --bg-tint: color-mix(in oklab, var(--stone) 25%, #f7f8f7);
+  --glass-solid: var(--bg-cell);
+  --control-border: #64726e;
+  --fill: color-mix(in srgb, var(--stone-shade) 12%, transparent);
+  --fill-hover: color-mix(in srgb, var(--stone-shade) 19%, transparent);
+  --clay-shade: color-mix(in srgb, var(--stone-shade) 17%, transparent);
+  --clay-cast: color-mix(in srgb, var(--stone-shade) 20%, transparent);
+  --press-shade: color-mix(in srgb, var(--stone-shade) 24%, transparent);
+}
+:root[data-theme='dark'][data-product] {
+  --bg: color-mix(in oklab, var(--stone) 17%, #060808);
+  --bg-2: color-mix(in oklab, var(--stone) 11%, #040505);
+  --bg-cell: color-mix(in oklab, var(--stone) 20%, #141817);
+  --bg-tint: color-mix(in oklab, var(--stone) 25%, #141817);
+  --control-border: #7f8e89;
+  --fill: color-mix(in srgb, var(--stone) 20%, transparent);
+  --fill-hover: color-mix(in srgb, var(--stone) 30%, transparent);
+  --clay-shade: rgba(0, 0, 0, 0.42);
+  --clay-cast: rgba(0, 0, 0, 0.5);
+  --press-shade: rgba(0, 0, 0, 0.62);
+}
+body { transition-property: none; } /* so its colour can be read straight after a change */
+.product-intro .cairn { padding-top: 1.5rem; }
+.cairn--focus .cairn-stone.is-active { filter: drop-shadow(0 1.1rem 0.8rem rgba(0, 0, 0, 0.28)); }
+
+/* ---------- Footer: loose pebbles to push around ---------- */
+.pit { position: relative; height: clamp(11rem, 18vw, 15rem); margin: 2.5rem clamp(0.5rem, 1.6vw, 1.5rem) 0; border-radius: var(--radius-basin); background: var(--bg-2); overflow: clip; }
+.pit canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.pit.is-held canvas { cursor: grabbing; }
+.pit::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--basin); pointer-events: none; }
+.pit p { padding-top: 1.75rem; text-align: center; font-size: var(--text-subhead); color: var(--label-2); transition: opacity 0.4s; }
+.pit.is-played p { opacity: 0; }
+.footer { padding-bottom: calc(clamp(0.5rem, 1.6vw, 1.5rem) + env(safe-area-inset-bottom)); }
+
+/* On phones the longest label fills the bead, and the lens would smear its ends */
+@media (max-width: 760px) { .segmented-bead.glass--refracts { backdrop-filter: none; } }
+
 /* ---------- Page transitions ---------- */
+/* What shows through while one page has gone and the next is still arriving */
+::view-transition { background: var(--bg); }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
 
 /* A stone from the home page takes its place on the products page */
@@ -111,9 +160,14 @@
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; } }
 
-/* Switching to dark or light mode ripples out from the button */
-[data-transition='theme']::view-transition-old(root) { animation: none; }
-[data-transition='theme']::view-transition-new(root) { animation: ripple 0.65s cubic-bezier(0.23, 1, 0.32, 1); }
+/* Dark mode ripples out from its button, and a product's colour from its stone */
+:is([data-transition='theme'], [data-transition='product'])::view-transition-old(root) { animation: none; }
+:is([data-transition='theme'], [data-transition='product'])::view-transition-new(root) { animation: ripple 0.65s cubic-bezier(0.23, 1, 0.32, 1); }
+[data-transition='product']::view-transition-new(root) { animation-duration: 0.9s; }
+/* The stones stay above the ripple and keep moving while it passes under them */
+[data-transition='product'] .product-intro .cairn { view-transition-name: cairn; }
+[data-transition='product']::view-transition-old(cairn) { display: none; }
+[data-transition='product']::view-transition-new(cairn) { animation: none; }
 @keyframes ripple {
   from { clip-path: circle(0 at var(--ripple-x) var(--ripple-y)); }
   to { clip-path: circle(var(--ripple-r) at var(--ripple-x) var(--ripple-y)); }

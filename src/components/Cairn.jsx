@@ -32,7 +32,7 @@ const StoneLabel = ({ id, name, desc }) => {
 /* All layers share one canvas size, so they register without offsets. */
 const Cairn = ({ active, labelled = false, placed, onPick }) => {
   const ref = useRef(null);
-  useStoneStack(ref, { placed, onPick });
+  useStoneStack(ref, { placed, onPick, focus: active });
 
   return (
     <div ref={ref} className={`cairn${labelled ? ' cairn--labelled' : ''}${active ? ' cairn--focus' : ''}${placed === undefined ? '' : ' cairn--built'}`}>

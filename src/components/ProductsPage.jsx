@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import Cairn from './Cairn';
 import Segmented from './Segmented';
+import useProductColour from '../hooks/useProductColour';
 import './ProductsPage.css';
 import skylinkLogo from '../assets/skylnk-logo.png';
 import cargoPulseDashboard from '../assets/cargo-pulse-dashboard.jpeg';
@@ -1321,7 +1322,13 @@ const ProductsPage = () => {
     if (window.location.hash) switcherRef.current?.scrollIntoView({ behavior: 'instant' });
   }, []);
 
-  const select = (id) => navigate(`#${id}`, { replace: true, preventScrollReset: true });
+  const introRef = useRef(null);
+  const changeColour = useProductColour(product.id);
+  const select = (id) => {
+    if (id === product.id) return;
+    const stone = introRef.current.querySelector(`[data-grab="${id}"]`);
+    changeColour(stone, () => navigate(`#${id}`, { replace: true, preventScrollReset: true }));
+  };
 
   return (
     <main className="products" id="main">
@@ -1344,8 +1351,8 @@ const ProductsPage = () => {
         />
       </div>
 
-      <div role="tabpanel" id="product-panel" aria-labelledby={`product-tab-${product.id}`} key={product.id}>
-        <section className="container product-intro">
+      <div role="tabpanel" id="product-panel" aria-labelledby={`product-tab-${product.id}`}>
+        <section className="container product-intro" ref={introRef}>
           <div>
             <h2 className="product-name">{product.name}</h2>
             <p className="product-kind">{product.tag}</p>
