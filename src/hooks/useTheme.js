@@ -48,7 +48,8 @@ const useTheme = () => {
     root.style.setProperty('--ripple-x', `${x}px`);
     root.style.setProperty('--ripple-y', `${y}px`);
     root.style.setProperty('--ripple-r', `${r}px`);
-    document.startViewTransition(swap);
+    root.dataset.transition = 'theme';
+    document.startViewTransition(swap).finished.finally(() => { delete root.dataset.transition; });
   };
 
   return [theme, toggle];

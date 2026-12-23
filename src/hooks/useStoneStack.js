@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /* Bottom to top. A lifted stone carries every stone above it. */
 const ORDER = ['control-tower', 'roadlnk', 'skylnk'];
@@ -7,6 +7,7 @@ const HOME = { k: 210, c: 17 }; // spring back to the stack
 const RIDE = { k: 420, c: 30 }; // stones riding on a lifted one
 const REACH = 0.34; // how far a stone follows 1:1, as a share of the cairn's width
 const BARE_AT = 0.07; // gap at which the contact shadow has fully gone
+const AWAY = 0.62; // how high a stone waits before it is placed, as a share of the width
 
 /* Follows the pointer 1:1, then gives less and less. */
 const rubber = (v, limit) => {
@@ -20,8 +21,20 @@ const rubber = (v, limit) => {
  *   [data-contact] the shadow left by the stone above
  *   [data-label]  a label that drifts with its stone (optional)
  * Positions go straight to the DOM, and the loop stops once everything is at rest.
+ *
+ * `placed` is how many stones are down, counted from the bottom; the rest wait out
+ * of sight above and drop in when it goes up. `onPick(id)` runs when a stone is
+ * clicked without being dragged.
  */
-const useStoneStack = (ref) => {
+const useStoneStack = (ref, { placed = ORDER.length, onPick } = {}) => {
+  const options = useRef({ placed, onPick });
+  const wakeRef = useRef(null);
+
+  useEffect(() => {
+    options.current = { placed, onPick };
+    wakeRef.current?.();
+  }, [placed, onPick]);
+
   useEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
@@ -39,6 +52,8 @@ const useStoneStack = (ref) => {
     }));
 
     let width = root.offsetWidth;
+    const isAway = (i) => i >= options.current.placed;
+    stones.forEach((s, i) => { if (isAway(i)) s.y = -AWAY * width; });
     let held = null; // { i, id, startX, startY, x, y }
     let lean = 0; // the stack leans a little towards the pointer
     let visible = true;
@@ -52,6 +67,8 @@ const useStoneStack = (ref) => {
         s.art.style.rotate = `${tilt.toFixed(2)}deg`;
         s.art.style.scale = `${(1 + s.squash * 0.5).toFixed(4)} ${(1 - s.squash).toFixed(4)}`;
         s.grab.style.translate = s.art.style.translate;
+        s.grab.style.visibility = isAway(i) ? 'hidden' : '';
+        s.art.style.opacity = isAway(i) || s.falling ? Math.max(0, Math.min(1, (AWAY + s.y / width) / 0.2)).toFixed(3) : '';
         if (s.label) s.label.style.translate = `${(s.x * 0.45).toFixed(2)}px ${(s.y * 0.45).toFixed(2)}px`;
         const above = stones[i + 1];
         if (s.contact && above) {
@@ -76,11 +93,13 @@ const useStoneStack = (ref) => {
           s.x = x;
           s.y = y;
         } else {
-          const riding = held && i > held.i;
+          const away = isAway(i);
+          const riding = held && i > held.i && !away;
+          s.falling = away || (s.falling && Math.abs(s.y) > 1);
           const { k, c } = riding ? RIDE : HOME;
-          const damp = calm.matches ? 2 * Math.sqrt(k) : c;
+          const damp = calm.matches || away ? 2 * Math.sqrt(k) : c;
           const tx = riding ? stones[i - 1].x : lean * (i + 1);
-          const ty = riding ? stones[i - 1].y : 0;
+          const ty = away ? -AWAY * width : riding ? stones[i - 1].y : 0;
           s.vx += (k * (tx - s.x) - damp * s.vx) * dt;
           s.vy += (k * (ty - s.y) - damp * s.vy) * dt;
           s.x += s.vx * dt;
@@ -88,7 +107,7 @@ const useStoneStack = (ref) => {
 
           // Landing: stop at the stone below, bounce a little and press everything under it.
           const floor = i ? stones[i - 1].y : 0;
-          if (!riding && s.y > floor && s.vy > 0) {
+          if (!riding && !away && s.y > floor && s.vy > 0) {
             const hit = Math.min(s.vy / 1400, 1);
             s.y = floor;
             s.vy *= -0.22;
@@ -119,13 +138,15 @@ const useStoneStack = (ref) => {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
+    wakeRef.current = wake;
+    draw();
 
     const onDown = (e) => {
       const i = stones.findIndex((s) => s.grab === e.currentTarget);
       if (held || e.button !== 0) return;
       const s = stones[i];
       s.grab.setPointerCapture(e.pointerId);
-      held = { i, id: e.pointerId, startX: e.clientX - s.x, startY: e.clientY - s.y, x: s.x, y: s.y };
+      held = { i, id: e.pointerId, startX: e.clientX - s.x, startY: e.clientY - s.y, x: s.x, y: s.y, fromX: e.clientX, fromY: e.clientY };
       root.classList.add('is-held');
       wake();
     };
@@ -137,9 +158,12 @@ const useStoneStack = (ref) => {
     };
     const onUp = (e) => {
       if (held?.id !== e.pointerId) return;
+      const { i, fromX, fromY } = held;
+      const clicked = e.type === 'pointerup' && Math.hypot(e.clientX - fromX, e.clientY - fromY) < 6;
       held = null;
       root.classList.remove('is-held');
       wake();
+      if (clicked) options.current.onPick?.(stones[i].id, root);
     };
 
     const onLean = (e) => {
@@ -164,6 +188,7 @@ const useStoneStack = (ref) => {
     window.addEventListener('pointermove', onLean, { passive: true });
 
     return () => {
+      wakeRef.current = null;
       cancelAnimationFrame(frame);
       seen.disconnect();
       sized.disconnect();

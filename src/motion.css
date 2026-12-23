@@ -71,9 +71,49 @@
 @keyframes join-right { from { transform: translateX(9vw) rotate(3deg); } }
 @keyframes fill { from { transform: scaleX(0.04); } }
 
-/* ---------- Dark mode ripple ---------- */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: ripple 0.65s cubic-bezier(0.23, 1, 0.32, 1); }
+/* ---------- Principles: each one sets a stone ---------- */
+.cairn--built .cairn-stone { animation: none; }
+.cairn--built .cairn-shadow { animation: none; }
+.principles .cairn { max-width: 25rem; }
+
+@media (min-width: 761px) {
+  .principles { align-items: start; }
+  .principles-stage { position: sticky; top: max(7rem, calc(50svh - 18rem)); }
+  .principles .cairn { margin: 1rem 0 0; }
+  .principles li { min-height: 46svh; align-content: center; }
+  .principles li:first-child { padding-top: 1.75rem; }
+  .principles li .title-3 { font-size: var(--text-title-2); letter-spacing: -0.02em; }
+  .principles li p { font-size: 1.1875rem; }
+}
+@media (max-width: 760px) {
+  .principles-stage { display: contents; }
+  .principles .cairn { order: 1; max-width: 19rem; }
+}
+.principles li > svg { transition: background-color 0.4s, color 0.4s; }
+.principles li.is-set > svg { background: var(--accent-fill); color: var(--on-accent); }
+
+/* ---------- Cargo running through the Capabilities diagram ---------- */
+.cargo { position: absolute; top: 0; left: 0; width: 22px; height: 16px; border-radius: 50%; offset-rotate: 0deg; will-change: offset-distance; box-shadow: inset 0 -4px 5px rgba(0, 0, 0, 0.32), inset 0 3px 3px rgba(255, 255, 255, 0.4), 0 3px 5px rgba(0, 30, 24, 0.25); }
+/* Unsorted cargo is grey; what comes out carries the colours of the products */
+.cargo--raw { background: #8f9896; border-radius: 46% 54% 58% 42% / 58% 44% 56% 42%; }
+.cargo--0 { background: #3f74d8; }
+.cargo--1 { background: #dba520; }
+.cargo--2 { background: #cf3f3a; }
+
+/* ---------- Page transitions ---------- */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+
+/* A stone from the home page takes its place on the products page */
+[data-transition='stones']::view-transition-old(root) { animation: page-out 0.22s ease-out both; }
+[data-transition='stones']::view-transition-new(root) { animation: page-in 0.45s 0.3s ease-out both; }
+[data-transition='stones']::view-transition-group(*) { animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1); }
+[data-transition='stones']::view-transition-group(root) { animation-duration: 0s; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+
+/* Switching to dark or light mode ripples out from the button */
+[data-transition='theme']::view-transition-old(root) { animation: none; }
+[data-transition='theme']::view-transition-new(root) { animation: ripple 0.65s cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes ripple {
   from { clip-path: circle(0 at var(--ripple-x) var(--ripple-y)); }
   to { clip-path: circle(var(--ripple-r) at var(--ripple-x) var(--ripple-y)); }

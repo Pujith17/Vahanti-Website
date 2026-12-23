@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Segmented from './Segmented';
+import useCargoFlow from '../hooks/useCargoFlow';
 import './ServicesSection.css';
 
 const SERVICES = [
@@ -74,24 +75,35 @@ const Bars = () => (
   </dl>
 );
 
-/* Three rows on each side meet at the middle node. */
+/* Three columns drop into the middle node, and three drop out of it. */
 const Wires = ({ flip }) => (
-  <svg viewBox="0 0 40 150" preserveAspectRatio="none" aria-hidden="true" className={flip ? 'is-flipped' : undefined}>
-    {[25, 75, 125].map((y) => (
-      <path key={y} d={`M0 ${y} C 20 ${y}, 20 75, 40 75`} vectorEffect="non-scaling-stroke" />
+  <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" className={flip ? 'is-flipped' : undefined}>
+    {[50, 150, 250].map((x) => (
+      <path key={x} d={`M${x} 0 C ${x} 60, 150 40, 150 100`} vectorEffect="non-scaling-stroke" />
     ))}
   </svg>
 );
 
-const Flow = ({ from, via, to }) => (
-  <div className="flow">
-    <ul>{from.map((x) => <li key={x}>{x}</li>)}</ul>
-    <Wires />
-    <strong>{via}</strong>
-    <Wires flip />
-    <ul>{to.map((x) => <li key={x}>{x}</li>)}</ul>
-  </div>
-);
+/* Rough stones fall in, sorted ones come out. Pointing at an input sends another. */
+const Flow = ({ from, via, to }) => {
+  const ref = useRef(null);
+  const send = useCargoFlow(ref);
+
+  return (
+    <div className="flow" ref={ref}>
+      <ul className="flow-in">
+        {from.map((x, i) => (
+          <li key={x} onPointerEnter={() => send(i)}>{x}</li>
+        ))}
+      </ul>
+      <Wires />
+      <strong>{via}</strong>
+      <Wires flip />
+      <ul className="flow-out">{to.map((x) => <li key={x}>{x}</li>)}</ul>
+      <div className="flow-cargo" aria-hidden="true" />
+    </div>
+  );
+};
 
 const ServicesSection = () => {
   const [active, setActive] = useState(SERVICES[0].id);
@@ -127,7 +139,7 @@ const ServicesSection = () => {
           </div>
           <div className="services-side">
             <figure>
-              {s.flow ? <Flow {...s.flow} /> : <Bars />}
+              {s.flow ? <Flow key={s.id} {...s.flow} /> : <Bars />}
               <figcaption>{s.flow ? 'How it fits together' : 'Illustrative data'}</figcaption>
             </figure>
             <p className="services-impact">{s.impact}</p>

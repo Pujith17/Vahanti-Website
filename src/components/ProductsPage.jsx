@@ -1353,7 +1353,7 @@ const ProductsPage = () => {
             <p className="secondary">{product.description}</p>
             <Link to="/#contact" className="btn btn--prominent">Request a Demo</Link>
           </div>
-          <Cairn active={product.id} />
+          <Cairn active={product.id} onPick={select} />
         </section>
 
         <section className="container product-audience" aria-label={`Who ${product.name} is for`}>

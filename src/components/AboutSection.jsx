@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Users, BrainCircuit, ShieldCheck } from 'lucide-react';
+import Cairn from './Cairn';
 import './AboutSection.css';
 
 const TEAM = [
@@ -104,23 +105,85 @@ const AboutSection = () => (
   </>
 );
 
-export const PrinciplesSection = () => (
-  <section className="section" id="principles">
-    <div className="container principles">
-      <h2 className="title-1">What defines our work.</h2>
-      <ul>
-        {PRINCIPLES.map(({ icon: Icon, title, desc }) => (
-          <li key={title}>
-            <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
-            <div>
-              <h3 className="title-3">{title}</h3>
-              <p className="secondary">{desc}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
+/* How many principles have been read, so that each one can set a stone. On narrow
+   screens the cairn comes after the list, so it builds itself when it is reached. */
+const usePlaced = (ref) => {
+  const [placed, setPlaced] = useState(0);
+
+  useEffect(() => {
+    const items = [...ref.current.querySelectorAll('li')];
+    const cairn = ref.current.querySelector('.cairn');
+    const wide = window.matchMedia('(min-width: 761px)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let observer;
+    let timers = [];
+
+    const watch = () => {
+      observer?.disconnect();
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (calm.matches) {
+        observer = new IntersectionObserver(() => setPlaced(items.length));
+        observer.observe(cairn);
+      } else if (wide.matches) {
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            const i = items.indexOf(e.target);
+            // Below the line: this stone lifts off again. On or above it: it is down.
+            const below = !e.isIntersecting && e.boundingClientRect.top > 0;
+            setPlaced((n) => (below ? Math.min(n, i) : Math.max(n, i + 1)));
+          });
+        }, { rootMargin: '0px 0px -45% 0px' });
+        items.forEach((item) => observer.observe(item));
+      } else {
+        observer = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          observer.disconnect();
+          timers = items.map((_, i) => setTimeout(() => setPlaced(i + 1), i * 420));
+        }, { threshold: 0.5 });
+        observer.observe(cairn);
+      }
+    };
+
+    watch();
+    wide.addEventListener('change', watch);
+    calm.addEventListener('change', watch);
+    return () => {
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+      wide.removeEventListener('change', watch);
+      calm.removeEventListener('change', watch);
+    };
+  }, [ref]);
+
+  return placed;
+};
+
+export const PrinciplesSection = () => {
+  const ref = useRef(null);
+  const placed = usePlaced(ref);
+
+  return (
+    <section className="section" id="principles">
+      <div className="container principles" ref={ref}>
+        <div className="principles-stage">
+          <h2 className="title-1">What defines our work.</h2>
+          <Cairn placed={placed} />
+        </div>
+        <ul>
+          {PRINCIPLES.map(({ icon: Icon, title, desc }, i) => (
+            <li key={title} className={i < placed ? 'is-set' : undefined}>
+              <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
+              <div>
+                <h3 className="title-3">{title}</h3>
+                <p className="secondary">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
 
 export default AboutSection;
