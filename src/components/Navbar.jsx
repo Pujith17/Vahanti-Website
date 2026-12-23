@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import Logo from './Logo';
 import useTheme from '../hooks/useTheme';
+import useLiquidGlass from '../hooks/useLiquidGlass';
 import './Navbar.css';
 
 const LINKS = [
@@ -20,6 +21,8 @@ const Navbar = () => {
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
+  const barRef = useRef(null);
+  useLiquidGlass(barRef, { rim: 16, strength: 54 });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -52,7 +55,7 @@ const Navbar = () => {
 
   return (
     <header className="nav" ref={headerRef}>
-      <div className="nav-bar glass">
+      <div className="nav-bar glass" ref={barRef}>
         <Link to="/" className="nav-brand" onClick={close} aria-label="Pebbl home"><Logo /></Link>
 
         <nav className="nav-links" aria-label="Primary">

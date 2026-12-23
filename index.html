@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#e8efec" />
     <script>
       // Runs before first paint so the page never flashes the wrong appearance.
       // The visitor's own choice wins; otherwise the system setting is used.
@@ -16,7 +16,7 @@
         try { saved = localStorage.getItem('pebbl_theme'); } catch (e) {}
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0e1513' : '#e8efec';
       })();
     </script>
     <title>Pebbl</title>

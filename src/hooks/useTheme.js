@@ -8,7 +8,7 @@ const saved = () => {
 
 const apply = (theme) => {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0e1513' : '#e8efec');
 };
 
 /* index.html sets the first value before paint. Until the visitor picks one, follow the system. */

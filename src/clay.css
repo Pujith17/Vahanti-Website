@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Clay and liquid glass
+   Loaded last, on top of the Pebbl design system in index.css.
+
+   Clay   is content that sits on the page: cards, buttons, fields, trays.
+   Glass  is anything that floats over it: the nav, stone labels, the tab bead.
+   The brand colour still lives in the stones.
+   ========================================================================== */
+
+:root {
+  /* A soft mineral ground, so raised clay has something to catch light against */
+  --bg: #e8efec;
+  --bg-2: #dfe8e4;
+  --bg-cell: #f3f7f5;
+  --bg-tint: #cfe5de;
+  --label: #17211e;
+  --label-2: #46534f;
+  --separator: rgba(30, 62, 54, 0.15);
+  --control-border: #74847f;
+  --fill: rgba(34, 84, 72, 0.1);
+  --fill-hover: rgba(34, 84, 72, 0.17);
+
+  --glass: rgba(246, 251, 249, 0.62);
+  --glass-solid: #f3f7f5;
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 10px 28px rgba(28, 62, 53, 0.18), 0 2px 5px rgba(28, 62, 53, 0.1);
+  --bead: rgba(255, 255, 255, 0.14);
+
+  --clay-light: rgba(255, 255, 255, 0.95);
+  --clay-shade: rgba(38, 84, 72, 0.14);
+  --clay-cast: rgba(38, 78, 67, 0.17);
+  --press-shade: rgba(33, 73, 62, 0.2);
+  --press-light: rgba(255, 255, 255, 0.85);
+
+  --clay:
+    inset 0 -8px 14px -4px var(--clay-shade),
+    inset 0 5px 8px -2px var(--clay-light),
+    0 20px 36px -12px var(--clay-cast),
+    0 4px 8px -2px var(--clay-cast);
+  --clay-sm:
+    inset 0 -4px 7px -2px var(--clay-shade),
+    inset 0 3px 4px -1px var(--clay-light),
+    0 7px 13px -4px var(--clay-cast),
+    0 2px 3px -1px var(--clay-cast);
+  --pressed: inset 0 4px 9px var(--press-shade), inset 0 -2px 3px var(--press-light);
+  --basin: inset 0 14px 28px -10px var(--press-shade), inset 0 -8px 16px -6px var(--press-light);
+
+  --radius-md: 22px;
+  --radius-lg: clamp(28px, 3vw, 40px);
+  --radius-basin: clamp(36px, 5vw, 64px);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e1513;
+  --bg-2: #0a100e;
+  --bg-cell: #1a2421;
+  --bg-tint: #17332c;
+  --label: #f0f5f3;
+  --label-2: #a5b3ae;
+  --separator: rgba(214, 240, 231, 0.14);
+  --control-border: #71807b;
+  --fill: rgba(176, 218, 204, 0.12);
+  --fill-hover: rgba(176, 218, 204, 0.2);
+
+  --glass: rgba(30, 43, 39, 0.6);
+  --glass-solid: #1a2421;
+  --glass-border: rgba(222, 247, 238, 0.2);
+  --glass-highlight: rgba(232, 252, 245, 0.34);
+  --glass-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --bead: rgba(214, 245, 234, 0.13);
+
+  --clay-light: rgba(214, 245, 234, 0.13);
+  --clay-shade: rgba(0, 0, 0, 0.42);
+  --clay-cast: rgba(0, 0, 0, 0.5);
+  --press-shade: rgba(0, 0, 0, 0.62);
+  --press-light: rgba(214, 245, 234, 0.07);
+}
+
+@media (prefers-contrast: more) {
+  :root, :root[data-theme='dark'] {
+    --label-2: var(--label);
+    --separator: currentColor;
+    --control-border: currentColor;
+    --glass: var(--glass-solid);
+    --glass-border: currentColor;
+  }
+}
+
+/* ---------- Glass ---------- */
+.glass {
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow:
+    inset 0 1.5px 1px var(--glass-highlight),
+    inset 0 -1px 1px var(--glass-border),
+    inset 0 0 14px var(--bead),
+    var(--glass-shadow);
+}
+/* Set by useLiquidGlass where the browser can bend what is behind the glass */
+.glass--refracts { backdrop-filter: var(--glass-lens) blur(3px) saturate(1.5); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme='dark'] { --glass: var(--glass-solid); }
+  .glass, .glass--refracts { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- Ground ---------- */
+/* Grouped sections are shallow basins pressed into the page. */
+.section--grouped {
+  margin-inline: clamp(0.5rem, 1.6vw, 1.5rem);
+  border-radius: var(--radius-basin);
+  box-shadow: var(--basin);
+}
+.section--grouped > .container { padding-inline: calc(var(--gutter) - clamp(0.5rem, 1.6vw, 1.5rem)); max-width: calc(var(--width) + 2 * (var(--gutter) - clamp(0.5rem, 1.6vw, 1.5rem))); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  min-height: 48px;
+  padding: 0.75rem 1.625rem;
+  font-weight: 600;
+  transition: background-color 0.15s, box-shadow 0.2s, transform 0.2s var(--ease);
+}
+.btn--prominent {
+  box-shadow:
+    inset 0 -5px 8px -2px rgba(0, 38, 31, 0.42),
+    inset 0 4px 5px -1px rgba(190, 255, 237, 0.4),
+    0 10px 18px -6px rgba(9, 88, 74, 0.5),
+    0 2px 4px -1px rgba(9, 88, 74, 0.35);
+}
+.btn--plain { background: var(--bg-cell); box-shadow: var(--clay-sm); }
+.btn--plain:hover { background: var(--bg-tint); }
+.btn:active:not(:disabled) { transform: scale(0.97) translateY(1px); box-shadow: inset 0 4px 8px rgba(0, 38, 31, 0.32); }
+
+/* ---------- Segmented control: pressed tray, glass bead ---------- */
+.segmented { position: relative; padding: 6px; background: var(--bg-2); box-shadow: var(--pressed); }
+.section--grouped .segmented { background: var(--bg); }
+.segmented button { font-weight: 600; color: var(--label-2); transition: color 0.2s; }
+.segmented button:hover { background: none; color: var(--label); }
+.segmented button[aria-selected='true'] { background: none; box-shadow: none; color: var(--accent-text); }
+.segmented-bead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+  background: var(--bead);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.35s var(--ease);
+}
+.segmented-bead.glass--refracts { backdrop-filter: var(--glass-lens); }
+.segmented--small, .segmented--small .segmented-bead { border-radius: 18px; }
+.segmented--small .segmented-bead { border-radius: 13px; }
+
+/* ---------- Nav ---------- */
+.nav-bar { padding: 6px 7px 6px 1.25rem; }
+/* Headlines scroll under the bar, so it is thicker than the other glass */
+.nav-bar { background: color-mix(in srgb, var(--glass-solid) 74%, transparent); }
+.nav-bar.glass--refracts { backdrop-filter: var(--glass-lens) blur(9px) saturate(1.6); }
+.nav-cta { min-height: 44px; padding: 0.625rem 1.25rem; white-space: nowrap; }
+.nav-links a { white-space: nowrap; }
+@media (max-width: 900px) { .nav-links a { padding-inline: 0.75rem; } }
+@media (max-width: 359px) { .nav-bar { padding-left: 0.75rem; } .nav-cta { padding-inline: 0.875rem; } }
+.nav-menu { box-shadow: var(--glass-shadow), inset 0 1.5px 1px var(--glass-highlight); }
+
+/* ---------- Hero ---------- */
+/* Two lines instead of three, so the whole cairn fits the first screen */
+@media (min-width: 1160px) { .hero h1 { max-width: 30ch; font-size: 4.25rem; } }
+.hero .cairn--labelled { max-width: clamp(25rem, 56vh, 40rem); }
+.cairn-art { z-index: 0; }
+/* The dish the stones stand in */
+.cairn-art::before {
+  content: '';
+  position: absolute;
+  inset: 66% -14% -1%;
+  border-radius: 50%;
+  background: var(--bg-2);
+  box-shadow: var(--basin);
+}
+.cairn-label a { border-radius: 24px; }
+.cairn-name { font-weight: 650; }
+.cairn-label a:hover .cairn-name { color: inherit; }
+
+@media (min-width: 901px) {
+  .cairn-label { width: max-content; transition: transform 0.45s var(--ease); }
+  .cairn-label a { padding: 0.8125rem 1.375rem 0.875rem; }
+  .cairn-label a::before { content: none; }
+  .cairn-label--skylnk { left: 61%; }
+  .cairn-label--roadlnk { right: 70%; text-align: left; }
+  .cairn-label--control-tower { top: 69%; left: 83%; }
+  .cairn-label:has(a:is(:hover, :focus-visible)) { transform: translateY(calc(-50% - 4px)); }
+  .cairn-desc { color: var(--label); }
+}
+
+/* On small screens the plates become clay rows, clear of the stones */
+@media (max-width: 900px) {
+  .cairn-labels { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+  .cairn-label { border-top: 0; }
+  .cairn-label a {
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--bg-cell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--clay-sm);
+  }
+}
+
+/* ---------- Cards ---------- */
+.about-why, .team-card, .services-panel, .contact-card, .features article, .section--grouped .features article {
+  background: var(--bg-cell);
+  box-shadow: var(--clay);
+}
+.about-why { padding: clamp(1.75rem, 4vw, 3rem); border-top: 0; border-radius: var(--radius-lg); }
+.team { gap: clamp(1.25rem, 2.5vw, 2rem); }
+.team-card:last-child { background: var(--bg-tint); }
+
+.services-panel { padding: clamp(0.625rem, 1.2vw, 1rem); }
+.services-copy { padding: clamp(1.125rem, 3vw, 2.25rem); }
+.services-side {
+  padding: clamp(1.375rem, 3vw, 2.25rem);
+  border-radius: calc(var(--radius-lg) - clamp(0.625rem, 1.2vw, 1rem));
+  box-shadow: var(--pressed);
+}
+.bar { height: 18px; border-radius: 9px; padding: 3px; background: var(--fill); box-shadow: var(--pressed); }
+.bar span { border-radius: 6px; box-shadow: inset 0 2px 2px rgba(190, 255, 237, 0.45), inset 0 -2px 3px rgba(0, 38, 31, 0.35); }
+.flow li { border-radius: 16px; box-shadow: var(--clay-sm); }
+.flow strong { border-radius: 22px; box-shadow: inset 0 -5px 8px -2px rgba(0, 38, 31, 0.42), inset 0 4px 5px -1px rgba(190, 255, 237, 0.4), 0 10px 18px -6px rgba(9, 88, 74, 0.5); }
+
+/* Icons sit on small clay pebbles */
+.principles li { grid-template-columns: 60px 1fr; align-items: center; gap: 1.5rem; }
+.principles li:first-child { padding-top: 0; }
+.principles li > svg, .features article > svg {
+  width: 60px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 54% 46% 50% 50% / 56% 52% 48% 44%;
+  background: var(--bg-cell);
+  box-shadow: var(--clay-sm);
+}
+.features article > svg { background: var(--bg-tint); }
+
+/* ---------- Contact ---------- */
+.field input, .field textarea, .field select {
+  min-height: 52px;
+  padding: 0.8125rem 1.0625rem;
+  background: var(--bg);
+  border-radius: 18px;
+  box-shadow: inset 0 3px 7px var(--press-shade);
+}
+.field :is(input, textarea, select):focus { border-radius: 18px; }
+.contact-error { border-radius: 18px; }
+
+/* ---------- Products ---------- */
+.product-intro .cairn { padding-bottom: 1rem; }
+.product-audience dl { gap: 1rem; margin-top: 1.25rem; }
+.product-audience dl > div { padding: 1.125rem 1.375rem 1.25rem; border-top: 0; border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--clay-sm); }
+.outcomes { display: grid; gap: 0.875rem; }
+.outcomes article { padding: 1.5rem clamp(1.25rem, 3vw, 2rem); border-top: 0; border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--clay-sm); }
+.section--grouped + .product-cta { background: none; }
+
+/* A clay bezel around a pressed-in screen */
+.app-window { padding: 14px; border: 0; border-radius: 36px; box-shadow: var(--clay); }
+.app-sidebar { border-right: 0; border-radius: 24px; background: var(--bg-2); box-shadow: var(--pressed); }
+.app-sidebar nav button { border-radius: 14px; }
+.app-sidebar nav button[aria-current] { box-shadow: inset 0 -4px 6px -2px rgba(0, 38, 31, 0.4), inset 0 3px 4px -1px rgba(190, 255, 237, 0.35); }
+.rd-summary-top-card, .rd-airport-card-app { border-radius: 20px; background: var(--bg); box-shadow: var(--pressed); }
+@media (max-width: 960px) { .app-window { padding: 10px; border-radius: 30px; } .app-sidebar { border-bottom: 0; border-radius: 22px; } }
+
+/* ---------- Legal, footer, notice ---------- */
+.legal-toc a { border-radius: 14px; }
+.legal-toc a.active { background: var(--bg-cell); box-shadow: var(--clay-sm); }
+.footer { background: none; }
+.cookie { background: color-mix(in srgb, var(--glass-solid) 86%, transparent); }

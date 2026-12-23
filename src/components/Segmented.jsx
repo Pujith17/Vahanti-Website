@@ -1,8 +1,30 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
+import useLiquidGlass from '../hooks/useLiquidGlass';
 
-/* Segmented control with tab semantics: one tab stop, arrow keys to move. */
+/* Segmented control with tab semantics: one tab stop, arrow keys to move.
+   A glass bead slides over the selected label. */
 const Segmented = ({ label, items, value, onChange, idBase, className = '' }) => {
   const refs = useRef([]);
+  const trayRef = useRef(null);
+  const beadRef = useRef(null);
+  const selected = items.findIndex((it) => it.id === value);
+  useLiquidGlass(beadRef, { rim: 6, strength: 18 });
+
+  useLayoutEffect(() => {
+    const tab = refs.current[selected];
+    const bead = beadRef.current;
+    if (!tab || !bead) return undefined;
+    const place = () => {
+      bead.style.width = `${tab.offsetWidth}px`;
+      bead.style.height = `${tab.offsetHeight}px`;
+      bead.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(trayRef.current);
+    observer.observe(tab);
+    return () => observer.disconnect();
+  }, [selected]);
 
   const onKeyDown = (e) => {
     const i = items.findIndex((it) => it.id === value);
@@ -15,7 +37,7 @@ const Segmented = ({ label, items, value, onChange, idBase, className = '' }) =>
   };
 
   return (
-    <div className={`segmented ${className}`.trim()} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div ref={trayRef} className={`segmented ${className}`.trim()} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       {items.map((it, i) => (
         <button
           key={it.id}
@@ -31,6 +53,7 @@ const Segmented = ({ label, items, value, onChange, idBase, className = '' }) =>
           {it.label}
         </button>
       ))}
+      <span className="segmented-bead glass" ref={beadRef} aria-hidden="true" />
     </div>
   );
 };

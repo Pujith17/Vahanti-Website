@@ -12,6 +12,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import ProductsPage from './components/ProductsPage';
 import CookieBanner from './components/CookieBanner';
+import './clay.css';
 
 /* Client-side routes don't scroll to #anchors by themselves. */
 const ScrollManager = () => {
