@@ -22,6 +22,7 @@ import {
   Check,
 } from 'lucide-react';
 import Cairn from './Cairn';
+import CargoJourney from './CargoJourney';
 import Segmented from './Segmented';
 import useProductColour from '../hooks/useProductColour';
 import './ProductsPage.css';
@@ -1393,6 +1394,7 @@ const ProductsPage = () => {
         {product.id === 'skylnk' && (
           <div className="section"><div className="container"><SkylnkDemo /></div></div>
         )}
+        {product.id === 'roadlnk' && <CargoJourney />}
 
         <section className={`section${product.id === 'skylnk' ? ' section--grouped' : ''}`}>
           <div className="container">

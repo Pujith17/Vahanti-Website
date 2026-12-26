@@ -172,3 +172,6 @@ body { transition-property: none; } /* so its colour can be read straight after 
   from { clip-path: circle(0 at var(--ripple-x) var(--ripple-y)); }
   to { clip-path: circle(var(--ripple-r) at var(--ripple-x) var(--ripple-y)); }
 }
+
+/* The raised stone can reach past the edge of a narrow screen */
+.products { overflow-x: clip; }

@@ -1,0 +1,207 @@
+/* The stage is a basin like the product tour's: clay inside it, glass over it. */
+.journey { padding-block: var(--section) 0; }
+.journey-intro .title-1 { max-width: 22ch; margin-top: 0.5rem; }
+.journey-intro .lead { max-width: 46rem; margin-top: 1.25rem; }
+.journey-intro .product-kind { margin-top: 0; }
+
+.journey-track { --edge: clamp(0.5rem, 1.6vw, 1.5rem); height: calc(100svh + var(--stages) * 62svh); margin-top: clamp(2rem, 4vw, 3.5rem); }
+.journey-stage {
+  position: sticky;
+  top: var(--edge);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.75rem;
+  height: calc(100svh - 2 * var(--edge));
+  min-height: 34rem;
+  margin-inline: var(--edge);
+  padding: 5rem clamp(0.75rem, 2.4vw, 2rem) clamp(0.75rem, 2.4vw, 1.75rem);
+  border-radius: var(--radius-basin);
+  background: var(--bg-2);
+  box-shadow: var(--basin);
+  overflow: clip;
+}
+
+/* ---------- Steps: a pressed tray, with a pebble for every step ---------- */
+.journey-steps { position: relative; z-index: 3; display: flex; justify-self: center; padding: 6px; border-radius: var(--radius-pill); background: var(--bg-2); box-shadow: var(--pressed); }
+.journey-steps button { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.375rem 1rem; border-radius: var(--radius-pill); font-size: var(--text-subhead); font-weight: 600; color: var(--label-2); transition: background-color 0.3s, box-shadow 0.3s, color 0.3s; }
+.journey-steps button:hover { color: var(--label); }
+.journey-steps i { width: 14px; height: 11px; border-radius: 50%; background: var(--bg-cell); box-shadow: inset 0 -2px 3px var(--press-shade), 0 0 0 1px var(--separator); transition: background-color 0.3s; }
+.journey-steps :is(.is-done, [aria-current]) i { background: var(--stone); }
+.journey-steps [aria-current] { background: var(--bg-cell); box-shadow: var(--clay-sm); color: var(--label); }
+
+/* ---------- Scene ---------- */
+.journey-view { position: relative; min-height: 0; }
+.journey-world { --rubber: #35332e; --steel: #8d9290; position: absolute; left: 0; bottom: 0; width: 112em; height: 44em; font-size: var(--em); }
+.journey-world > *, .journey-world i { position: absolute; display: block; font-style: normal; }
+[data-theme='dark'] .journey-world { --rubber: #57544c; }
+/* The floor: a pressed line that runs past both edges */
+.journey-world::before { content: ''; position: absolute; inset: auto -120em 1.2em; height: 2.8em; border-radius: 1.4em; background: var(--bg); box-shadow: inset 0 0.4em 0.7em var(--press-shade), inset 0 -0.2em 0.4em var(--press-light); }
+.truck, .rack, .parcel, .forklift { left: 0; bottom: 4em; }
+.truck, .parcel, .forklift { will-change: transform; }
+
+.journey-world svg { display: block; max-width: none; overflow: visible; }
+
+/* Painted like real things, so these keep their colours in the dark */
+.tyre { fill: #2d2b27; }
+.frame { fill: var(--rubber); }
+.tyre-line { fill: none; stroke: #fff; stroke-opacity: 0.22; stroke-width: 1.5; }
+.rim-dish { fill: none; stroke: #6d6b64; stroke-opacity: 0.45; stroke-width: 1.2; }
+.rim-hole { fill: #55534c; }
+.hub { fill: #e9e6de; stroke: #8b887e; stroke-width: 1.4; }
+.wheel { transform-box: fill-box; transform-origin: center; }
+.guard, .mast-rail { fill: var(--steel); }
+.tank { fill: #c3c6c4; stroke: #888c8a; }
+.tank-strap { stroke: #888c8a; stroke-width: 3; }
+.ground-shadow { fill: rgba(50, 34, 8, 0.2); }
+.body { fill: var(--stone); }
+.wheel-arch { fill: #2a2824; }
+.seam { fill: none; stroke: #4a3200; stroke-opacity: 0.35; stroke-width: 1.5; stroke-linecap: round; }
+.glint { stroke: #fff; stroke-opacity: 0.6; stroke-width: 3; }
+.panel { fill: #f7f4ec; }
+.panel-lines { stroke: #3a2d10; stroke-opacity: 0.09; stroke-width: 1.5; }
+.panel-edge { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.truck-door { transform-box: fill-box; transform-origin: 50% 0; stroke: #cfc8b8; }
+.carton { fill: #dcc9a6; }
+.carton-tape { fill: #fff; fill-opacity: 0.3; }
+.carton-label { fill: #fff; fill-opacity: 0.75; }
+.load--target .carton { fill: #d3974f; }
+.pallet { fill: #a67c49; }
+.awb-label { fill: #fff; stroke: #b9781f; stroke-width: 1.2; }
+.load text { font: 800 12px var(--font, inherit); fill: #1d1604; letter-spacing: 0.04em; }
+.awb-bars { stroke: #1d1604; stroke-width: 1.4; }
+
+.truck { width: 54em; }
+.parcel, .forklift { width: 0; height: 0; transform-origin: 0 0; }
+.parcel { z-index: 2; }
+.forklift { z-index: 1; }
+.forklift svg { position: absolute; width: 1em; height: 1em; }
+.forklift-guard { fill: none; stroke: var(--rubber); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.forklift-guard--thin { stroke-width: 3; }
+.shipment { position: absolute; left: -4.8em; bottom: 0; width: 9.6em; }
+
+.rack { left: 79em; display: grid; grid-template: repeat(2, 13.4em) / repeat(2, 15em); gap: 0.6em; padding: 0.8em 1em 0; width: 32.6em; height: 29em; border-radius: 1.6em 1.6em 0 0; background: var(--bg-cell); box-shadow: inset 0 0.5em 0.8em -0.2em var(--clay-light), inset 0 -0.6em 1.2em -0.4em var(--clay-shade), 0 1em 1.8em -0.6em var(--clay-cast); }
+.rack-bin { position: relative; border-radius: 1em; background: var(--bg-2); box-shadow: inset 0 0.5em 1.1em var(--press-shade); transition: box-shadow 0.4s; }
+.rack-bin > span { position: absolute; inset: 0.8em 0 auto; text-align: center; font-size: max(1.25em, 9px); font-weight: 600; white-space: nowrap; color: var(--label-2); }
+.rack-bin .shipment { left: 2.7em; }
+.rack-bin.is-on { box-shadow: inset 0 0 0 0.3em var(--stone), inset 0 0.5em 1.1em var(--press-shade); }
+
+/* ---------- Glass over the scene ---------- */
+.journey-plate, .journey-fan { position: absolute; z-index: 2; top: 0; left: 50%; opacity: 0; transform: translate(-50%, 1.5rem) scale(0.97); transition: opacity 0.3s, transform 0.5s var(--ease); pointer-events: none; }
+:is(.journey-plate, .journey-fan).is-on { opacity: 1; transform: translate(-50%, 0); }
+.journey-plate { width: min(23rem, 100%); padding: 1rem 1.25rem 1.125rem; border-radius: var(--radius-md); font-size: var(--text-subhead); }
+.plate-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 650; }
+.plate-title svg, .plate-note svg { flex: none; }
+.plate-rows { margin-top: 0.375rem; }
+.plate-rows > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.3rem; }
+.plate-rows > div + div { border-top: 1px solid var(--separator); }
+.plate-rows dt { color: var(--label-2); }
+.plate-rows dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.plate-rows .plate-total :is(dt, dd) { color: var(--label); font-weight: 700; }
+.plate-note { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.375rem; font-weight: 600; opacity: 0; transition: opacity 0.3s; }
+.plate-note.is-on { opacity: 1; }
+.plate-stamp { position: absolute; right: 1rem; bottom: -0.875rem; padding: 0.25rem 1rem; border-radius: 14px; background: var(--stone); color: #1d1604; font-size: 1.0625rem; font-weight: 700; box-shadow: inset 0 -4px 6px -2px rgba(80, 50, 0, 0.45), inset 0 3px 4px -1px rgba(255, 246, 214, 0.8), var(--glass-shadow); opacity: 0; transform: rotate(-7deg) scale(1.7); transition: opacity 0.15s, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.plate-stamp.is-on { opacity: 1; transform: rotate(-7deg); }
+.journey-chip { display: inline-block; padding: 0.125rem 0.75rem; border-radius: var(--radius-pill); background: var(--stone); color: #1d1604; font-size: var(--text-footnote); font-weight: 650; }
+
+/* The beam reads the manifest line by line */
+.plate-scan dl > div > * { opacity: 0.35; transition: opacity 0.3s; }
+.plate-scan dl > .is-on > * { opacity: 1; }
+.plate-beam { position: absolute; inset: 2.75rem 0.5rem auto; height: 3px; border-radius: 2px; background: var(--stone); box-shadow: 0 0 14px 2px var(--stone); opacity: 0; }
+.plate-scan.is-on .plate-beam { animation: beam 1.6s 0.25s ease-in-out both; }
+@keyframes beam { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; transform: translateY(9.5rem); } }
+
+.journey-fan { display: flex; justify-content: center; width: min(40rem, 100%); }
+.journey-card { flex: 0 1 13.5rem; display: grid; gap: 0.125rem; padding: 1rem 1.125rem; border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--clay); font-size: var(--text-subhead); color: var(--label-2); transition: transform 0.6s var(--ease); transform: translateX(0); }
+.journey-card strong { color: var(--label); white-space: nowrap; }
+.journey-card .journey-chip { justify-self: start; margin-bottom: 0.25rem; color: #1d1604; }
+.journey-card:nth-child(2) { z-index: 1; margin-inline: -1rem; }
+.journey-card:first-child { transform: translateX(75%); }
+.journey-card:last-child { transform: translateX(-75%); }
+.journey-fan.is-on .journey-card:first-child { transform: translateY(0.75rem) rotate(-5deg); }
+.journey-fan.is-on .journey-card:last-child { transform: translateY(0.75rem) rotate(5deg); }
+
+.journey-phone { width: 14.5rem; padding: 0.75rem 0.75rem 1.125rem; border-radius: 30px; text-align: center; }
+.journey-phone .plate-title { justify-content: center; margin-top: 0.75rem; }
+.phone-view { position: relative; display: grid; place-items: center; height: 8.5rem; border-radius: 20px; background: var(--bg-2); box-shadow: var(--pressed); overflow: hidden; }
+.phone-barcode { width: 62%; height: 3.75rem; background: repeating-linear-gradient(90deg, var(--label) 0 3px, transparent 3px 5px, var(--label) 5px 6px, transparent 6px 10px, var(--label) 10px 14px, transparent 14px 17px); }
+.phone-laser { position: absolute; inset: 1.5rem 12% auto; height: 3px; border-radius: 2px; background: #cf3f3a; box-shadow: 0 0 12px 1px #cf3f3a; }
+.journey-phone.is-on .phone-laser { animation: laser 0.9s ease-in-out 3 alternate both; }
+@keyframes laser { to { transform: translateY(5.25rem); } }
+.phone-linked { display: inline-flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); background: var(--stone); color: #1d1604; font-size: var(--text-footnote); font-weight: 650; opacity: 0; transition: opacity 0.3s; }
+.phone-linked.is-on { opacity: 1; }
+
+.plate-list { display: grid; gap: 0.5rem; margin-block: 0.75rem 1rem; }
+.plate-list li { display: flex; align-items: center; gap: 0.625rem; }
+.plate-list li > span { flex: none; display: grid; place-items: center; width: 24px; height: 22px; border-radius: 50%; background: var(--bg-2); box-shadow: inset 0 2px 4px var(--press-shade); transition: background-color 0.25s; }
+.plate-list svg { color: #1d1604; scale: 0; transition: scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.plate-list .is-on > span { background: var(--stone); }
+.plate-list .is-on svg { scale: 1; }
+.journey-plate > .journey-chip { opacity: 0; transition: opacity 0.3s; }
+.journey-plate > .journey-chip.is-on { opacity: 1; }
+
+/* Lower, once the truck has gone */
+.plate-low { top: calc(var(--em) * 2.5); }
+
+.journey-tasks { position: absolute; z-index: 2; top: 0; left: 0; width: 16rem; padding: 1rem 1.25rem; border-radius: var(--radius-md); font-size: var(--text-footnote); }
+.journey-tasks .plate-title { font-size: var(--text-subhead); }
+.journey-tasks li { display: flex; justify-content: space-between; gap: 0.5rem; padding-top: 0.375rem; color: var(--label-2); white-space: nowrap; }
+.journey-tasks .is-active { color: var(--label); font-weight: 650; }
+.journey-tasks li > span:last-child::before { content: ''; display: inline-block; width: 9px; height: 7px; margin-right: 0.375rem; border-radius: 50%; background: var(--control-border); opacity: 0.4; }
+.journey-tasks :is(.is-active, .is-done) > span:last-child::before { background: var(--stone); opacity: 1; }
+
+/* Little height: the plates stand beside the scene, not over it */
+.is-beside .journey-tasks { display: none; }
+.is-beside :is(.journey-plate, .journey-fan) { left: calc(100% - 11.5rem); width: 23rem; }
+.is-beside .journey-phone { width: 14.5rem; }
+.is-beside .journey-card { padding: 0.875rem; }
+.is-beside .journey-card:nth-child(2) { flex-shrink: 0; margin-inline: -4rem; }
+@media (min-width: 1700px) {
+  .journey-plate { width: 27rem; font-size: var(--text-body); }
+  .journey-phone { width: 16rem; }
+  .journey-tasks { width: 18.5rem; font-size: var(--text-subhead); }
+}
+
+/* ---------- Caption ---------- */
+.journey-caption { z-index: 3; display: grid; width: min(100%, var(--width)); justify-self: center; border-radius: var(--radius-lg); }
+.journey-caption > div { grid-area: 1 / 1; display: grid; grid-template-columns: 4fr 9fr; gap: 0.75rem clamp(1.5rem, 3vw, 2.5rem); padding: 1.125rem clamp(1.25rem, 2.4vw, 2rem) 1.25rem; visibility: hidden; }
+.journey-caption > .is-on { visibility: visible; animation: caption 0.4s var(--ease); }
+@keyframes caption { from { opacity: 0; transform: translateY(0.5rem); } }
+.journey-caption .secondary { font-size: var(--text-subhead); }
+.journey-caption dl { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 1.25rem; font-size: var(--text-subhead); line-height: 1.35; }
+.journey-caption dt { color: var(--label-2); font-size: var(--text-footnote); }
+.journey-caption dd { margin-top: 0.125rem; font-weight: 600; }
+
+/* ---------- Without motion, or without the height for it: a list ---------- */
+.journey-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce), (max-height: 540px) {
+  .journey-track { display: none; }
+  .journey-list { list-style: none; position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: clamp(2rem, 4vw, 3.5rem); counter-reset: stage; }
+  .journey-list li { counter-increment: stage; padding: 1.5rem; border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--clay-sm); }
+  .journey-list li::before { content: counter(stage); display: grid; place-items: center; width: 44px; height: 36px; margin-bottom: 0.875rem; border-radius: 54% 46% 50% 50% / 56% 52% 48% 44%; background: var(--stone); color: #1d1604; font-weight: 700; box-shadow: inset 0 -4px 6px -2px rgba(80, 50, 0, 0.45), inset 0 3px 4px -1px rgba(255, 246, 214, 0.8); }
+  .journey-list li > p:nth-of-type(2) { margin-top: 0.625rem; }
+}
+
+@media (max-width: 1000px) {
+  .journey-tasks { display: none; }
+  .journey-steps button { padding-inline: 0.625rem; }
+}
+@media (max-width: 760px) {
+  .journey-stage { padding-top: 5.25rem; }
+  /* Room for one name: the others are pebbles */
+  .journey-steps { justify-self: stretch; justify-content: space-between; }
+  .journey-steps button:not([aria-current]) { flex: 1; justify-content: center; padding-inline: 0; }
+  .journey-steps button:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .journey-steps [aria-current] { padding-inline: 0.875rem; }
+  .journey-plate { padding: 0.75rem 1rem 0.875rem; font-size: 0.875rem; }
+  .plate-low { top: 0; }
+  .journey-phone { padding: 0.625rem 0.625rem 0.875rem; }
+  .phone-view { height: 6rem; }
+  .phone-laser { inset-block-start: 1rem; }
+  @keyframes laser { to { transform: translateY(3.75rem); } }
+  .journey-card { flex-basis: 11rem; padding: 0.75rem; font-size: var(--text-footnote); }
+  .journey-card:nth-child(2) { margin-inline: -3.5rem; flex-shrink: 0; }
+  .journey-caption > div { grid-template-columns: 1fr; gap: 0.5rem; align-content: start; padding: 0.875rem 1.125rem 1rem; }
+  .journey-caption .title-3 { font-size: 1.125rem; }
+  .journey-caption dl { grid-template-columns: 3fr 2fr; gap: 0.375rem 1rem; font-size: 0.875rem; }
+  .journey-caption dl > div:nth-child(2n) { order: 1; }
+}
