@@ -195,7 +195,17 @@ const useStoneStack = (ref, { placed = ORDER.length, onPick, focus } = {}) => {
     };
 
     const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    const sized = new ResizeObserver(() => { width = root.offsetWidth || width; });
+    // Keep every stone at the same relative height, or a waiting one drifts into view.
+    const sized = new ResizeObserver(() => {
+      const next = root.offsetWidth;
+      if (!next || next === width) return;
+      stones.forEach((s) => {
+        s.x *= next / width;
+        s.y *= next / width;
+      });
+      width = next;
+      draw();
+    });
     seen.observe(root);
     sized.observe(root);
 

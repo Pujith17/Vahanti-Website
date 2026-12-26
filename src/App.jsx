@@ -12,7 +12,9 @@ import Footer from './components/Footer';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import ProductsPage from './components/ProductsPage';
+import NotFoundPage from './components/NotFoundPage';
 import CookieBanner from './components/CookieBanner';
+import useAnalytics from './hooks/useAnalytics';
 import usePointerLight from './hooks/usePointerLight';
 import './clay.css';
 import './motion.css';
@@ -49,6 +51,7 @@ const Home = () => (
 
 const App = () => {
   usePointerLight();
+  useAnalytics();
 
   return (
     <div className="site">
@@ -61,6 +64,7 @@ const App = () => {
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
       <Footer />

@@ -1,19 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
+import { readConsent, saveConsent } from '../hooks/consent';
 import './CookieBanner.css';
-
-const COOKIE_KEY = 'pebbl_cookie_consent';
-
-const readConsent = () => {
-  try { return localStorage.getItem(COOKIE_KEY); } catch { return null; }
-};
 
 const CookieBanner = () => {
   const [visible, setVisible] = useState(() => !readConsent());
 
   const handleConsent = (value) => {
-    try { localStorage.setItem(COOKIE_KEY, value); } catch { /* storage unavailable */ }
+    saveConsent(value);
     setVisible(false);
   };
 

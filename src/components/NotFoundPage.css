@@ -1,0 +1,12 @@
+.not-found { display: grid; align-items: center; min-height: 88vh; padding-block: 8rem var(--section); overflow: clip; }
+.not-found-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); }
+.not-found-code { margin-bottom: 0.75rem; font-size: var(--text-subhead); font-weight: 600; color: var(--accent-text); }
+.not-found .lead { max-width: 30rem; margin-top: 1.25rem; }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+/* The stack sets opacity itself; a fade on top would flash the missing stone on load. */
+.not-found .cairn-stone { transition: filter 0.35s; }
+
+@media (max-width: 800px) {
+  .not-found-grid { grid-template-columns: 1fr; }
+  .not-found .cairn { order: -1; max-width: 18rem; }
+}
