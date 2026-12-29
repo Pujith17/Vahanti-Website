@@ -12,9 +12,9 @@
   --light: rgba(255, 255, 255, 0.85);
 }
 :root[data-theme='dark'] {
-  --pool-blue: #0c1526;
-  --pool-yellow: #1d1807;
-  --pool-red: #230e0c;
+  --pool-blue: #000;
+  --pool-yellow: #000;
+  --pool-red: #000;
   --light: rgba(196, 240, 226, 0.13);
 }
 
@@ -120,16 +120,17 @@
   --press-shade: color-mix(in srgb, var(--stone-shade) 24%, transparent);
 }
 :root[data-theme='dark'][data-product] {
-  --bg: color-mix(in oklab, var(--stone) 17%, #060808);
-  --bg-2: color-mix(in oklab, var(--stone) 11%, #040505);
-  --bg-cell: color-mix(in oklab, var(--stone) 20%, #141817);
-  --bg-tint: color-mix(in oklab, var(--stone) 25%, #141817);
+  --bg: #000;
+  --bg-2: #000;
+  --bg-cell: color-mix(in oklab, var(--stone) 9%, #181a19);
+  --bg-tint: color-mix(in oklab, var(--stone) 22%, #181a19);
+  --glass: color-mix(in srgb, var(--bg-cell) 74%, transparent);
   --control-border: #7f8e89;
   --fill: color-mix(in srgb, var(--stone) 20%, transparent);
   --fill-hover: color-mix(in srgb, var(--stone) 30%, transparent);
-  --clay-shade: rgba(0, 0, 0, 0.42);
-  --clay-cast: rgba(0, 0, 0, 0.5);
-  --press-shade: rgba(0, 0, 0, 0.62);
+  --clay-shade: rgba(0, 0, 0, 0.5);
+  --clay-cast: rgba(255, 255, 255, 0.035);
+  --press-shade: rgba(255, 255, 255, 0.07);
 }
 body { transition-property: none; } /* so its colour can be read straight after a change */
 .product-intro .cairn { padding-top: 1.5rem; }

@@ -52,29 +52,31 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0e1513;
-  --bg-2: #0a100e;
-  --bg-cell: #1a2421;
-  --bg-tint: #17332c;
-  --label: #f0f5f3;
-  --label-2: #a5b3ae;
-  --separator: rgba(214, 240, 231, 0.14);
-  --control-border: #71807b;
-  --fill: rgba(176, 218, 204, 0.12);
-  --fill-hover: rgba(176, 218, 204, 0.2);
+  /* The ground is pure black, where shadows can't show. Clay stands out by a lighter
+     body and a lit rim instead, and basins by their edge alone. */
+  --bg: #000;
+  --bg-2: #000;
+  --bg-cell: #181b1a;
+  --bg-tint: #142a24;
+  --label: #f3f6f5;
+  --label-2: #a9b2af;
+  --separator: rgba(255, 255, 255, 0.15);
+  --control-border: #747d7a;
+  --fill: rgba(220, 235, 230, 0.13);
+  --fill-hover: rgba(220, 235, 230, 0.21);
 
-  --glass: rgba(30, 43, 39, 0.6);
-  --glass-solid: #1a2421;
-  --glass-border: rgba(222, 247, 238, 0.2);
-  --glass-highlight: rgba(232, 252, 245, 0.34);
-  --glass-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-  --bead: rgba(214, 245, 234, 0.13);
+  --glass: rgba(38, 43, 41, 0.62);
+  --glass-solid: #1d2120;
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.36);
+  --glass-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.6);
+  --bead: rgba(255, 255, 255, 0.1);
 
-  --clay-light: rgba(214, 245, 234, 0.13);
-  --clay-shade: rgba(0, 0, 0, 0.42);
-  --clay-cast: rgba(0, 0, 0, 0.5);
-  --press-shade: rgba(0, 0, 0, 0.62);
-  --press-light: rgba(214, 245, 234, 0.07);
+  --clay-light: rgba(255, 255, 255, 0.17);
+  --clay-shade: rgba(0, 0, 0, 0.5);
+  --clay-cast: rgba(255, 255, 255, 0.035);
+  --press-shade: rgba(255, 255, 255, 0.07);
+  --press-light: rgba(255, 255, 255, 0.13);
 }
 
 @media (prefers-contrast: more) {

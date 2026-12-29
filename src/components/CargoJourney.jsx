@@ -129,7 +129,7 @@ const Amount = ({ to, from, until }) => (
 
 const Plates = () => (
   <>
-    <Plate from={0.5} to={0.98} title="Truck Registered">
+    <Plate from={0.6} to={0.98} title="Truck Registered">
       <Rows rows={[['Carrier', 'Terminal Transport'], ['ID', 'RFS-102'], ['AWB linked', AWB]]} />
     </Plate>
 
@@ -290,7 +290,7 @@ const CargoJourney = () => {
           <div className="journey-view" aria-hidden="true">
             <World />
             <Plates />
-            <div className="journey-tasks glass">
+            <div className="journey-tasks glass glass--still">
               <p className="plate-title">RoadLnk Workspace</p>
               <ul>
                 {TASKS.map((t) => {
@@ -301,7 +301,7 @@ const CargoJourney = () => {
             </div>
           </div>
 
-          <div className="journey-caption glass" aria-hidden="true">
+          <div className="journey-caption glass glass--still" aria-hidden="true">
             {/* All of them, in one place: the tallest sets the height, so the scene keeps its size */}
             {STAGES.map((s, i) => (
               <div key={s.title} className={i === stage ? 'is-on' : undefined}>

@@ -16,7 +16,7 @@
         try { saved = localStorage.getItem('pebbl_theme'); } catch (e) {}
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#0e1513' : '#e8efec';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#e8efec';
       })();
     </script>
     <title>Pebbl</title>
